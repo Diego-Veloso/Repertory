@@ -1,6 +1,7 @@
-<!DOCTYPE html><!-- Repertório · versão 12 -->
+<!DOCTYPE html><!-- Repertório · versão 13 -->
 <!--
   Histórico de versões
+  v13 (17/12/2026) Vídeos do YouTube tocam dentro do app (player oficial do YouTube) com os controles do player: tocar/pausar, voltar/avançar 10 s, barra de posição, próxima música da playlist e fade-out; botão “Abrir no YouTube” continua disponível.
   v12 (17/12/2026) Número da versão também na janela do Google Drive; rodapé mais visível; versão definida em um só lugar (APP_VERSION).
   v11 (17/12/2026) Cabeçalho mais baixo; botões de modo claro/escuro e do Google Drive pequenos, no canto superior direito (o do Drive mostra o status com um ponto colorido).
   v10 (17/12/2026) Botão de sol/lua no topo para alternar entre modo claro e escuro (segue o aparelho até você escolher; a escolha fica salva).
@@ -121,7 +122,7 @@ main{padding-block:16px 64px}
 @media(max-width:640px){.set .song{grid-template-columns:auto minmax(0,1fr)}.set .song .t{grid-column:auto}.set .song .key{display:none}.set .song .acts{grid-column:1/-1;justify-content:flex-start}}
 </style>
 <main class="wrap" id="main"><p class="mut">Carregando…</p></main>
-<footer class="wrap" id="foot" style="color:var(--mut);font-size:14px;padding-block:8px 32px;text-align:center">Repertório · versão 12</footer>
+<footer class="wrap" id="foot" style="color:var(--mut);font-size:14px;padding-block:8px 32px;text-align:center">Repertório · versão 13</footer>
 
 <style>
 .ov{position:fixed;inset:0;z-index:30;background:rgba(12,8,16,.6);display:flex;justify-content:center;align-items:flex-start;padding:5vh 12px;overflow-y:auto}
@@ -177,13 +178,21 @@ main{padding-block:16px 64px}
 .fadeb.on{background:#fff;color:var(--acc)}.fadeb:disabled{opacity:.45;box-shadow:none;cursor:default}
 #pl .mini{background:transparent;border-color:rgba(255,255,255,.22);color:#fff}
 .fp{position:absolute;left:0;top:0;height:4px;background:var(--acc);width:0}
-body.playing{padding-bottom:150px}body.playing #toast{bottom:160px}
+body.playing{padding-bottom:150px}
+#ytw{position:fixed;right:16px;bottom:calc(var(--plh,90px) + 12px);width:min(420px,calc(100vw - 32px));z-index:34;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+#ytw[hidden]{display:none}.ytbar{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 12px;background:var(--band);color:#f6f0fb;font-size:13px}
+.ytbar span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ytbar a{color:#fff;white-space:nowrap;font-weight:600}
+.ytv{aspect-ratio:16/9}.ytv iframe,#ytp{width:100%;height:100%;border:0;display:block}
+body.ytm{padding-bottom:calc(var(--plh,90px) + 300px)}
+@media(max-width:640px){#ytw{left:10px;right:10px;width:auto}body.ytm{padding-bottom:calc(var(--plh,140px) + 62vw)}}
+#pl .sk{min-width:48px;font-variant-numeric:tabular-nums}body.playing #toast{bottom:160px}
 .sh.here{display:inline-flex;align-items:center;gap:7px;border-color:var(--acc);color:var(--acc)}.sh svg{width:11px;height:11px;fill:currentColor}
 .md .fileb{display:inline-flex;align-items:center;margin:0;position:relative;font-size:15px}.fileb input{position:absolute;inset:0;opacity:0;cursor:pointer}
 @media(max-width:640px){.plf{flex:1 1 100%}.fadeb{flex:1}}
 </style>
+<div id="ytw" hidden><div class="ytbar"><span id="yt-t"></span><a id="yt-o" target="_blank" rel="noopener">Abrir no YouTube ↗</a></div><div class="ytv"><div id="ytp"></div></div></div>
 <div id="pl" hidden><div class="fp" id="pl-fp"></div><div class="wrap plw">
-<button class="ppb" id="pl-pp" aria-label="Pausar"></button>
+<button class="mini sk" id="pl-b" aria-label="Voltar 10 segundos">−10</button><button class="ppb" id="pl-pp" aria-label="Pausar"></button><button class="mini sk" id="pl-a" aria-label="Avançar 10 segundos">+10</button>
 <div class="pli"><b id="pl-t"></b><div class="plr"><span id="pl-c">0:00</span><input type="range" id="pl-s" min="0" max="1000" value="0" aria-label="Posição na música"><span id="pl-d">0:00</span></div></div>
 <div class="plf"><select id="pl-fl" aria-label="Duração do fade-out"><option value="2">Fade 2 s</option><option value="4">Fade 4 s</option><option value="6">Fade 6 s</option><option value="8">Fade 8 s</option><option value="10">Fade 10 s</option><option value="15">Fade 15 s</option><option value="20">Fade 20 s</option></select><button class="fadeb" id="pl-f">Finalizar com fade</button></div>
 <button class="mini" id="pl-n" hidden>Próxima ›</button><button class="mini" id="pl-x" aria-label="Fechar o player">✕</button>
@@ -201,7 +210,7 @@ const SRC={yt:['YouTube','#d4150b'],sp:['Spotify','#128a3e'],am:['Apple Music','
 const PLAY='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>';
 const main=document.getElementById('main'),M=document.getElementById('modal'),T=document.getElementById('toast');
 const S={songs:[],cats:[],events:[],deleted:{},ok:{},selMode:false,sel:new Set(),selEv:'',ui:{view:'songs',cat:'all',q:'',sort:'title',ev:null}};
-const APP_VERSION=12; /* lembre de atualizar também a primeira linha do arquivo */
+const APP_VERSION=13; /* lembre de atualizar também a primeira linha do arquivo */
 let modal=null,draft=null,pending=null,tt=0;
 const GOOGLE_CLIENT_ID=''; /* opcional: cole aqui o ID do cliente OAuth do Google (também pode ser informado dentro do app) */
 const SEED={"songs": [{"title": "Cânone em Ré", "artist": "Johann Pachelbel", "key": "D", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 6:21 (canal José Trinidad Violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=r-VJLy2-f6Q"}], "sheets": [], "fade": "", "fadeAt": "", "created": 10, "updated": 10, "sample": true, "id": "v-canon"}, {"title": "Ave Maria", "artist": "Franz Schubert", "key": "Bb", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano em Si♭, 4:55 (canal All Things Piano no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=p6uFJxLNZcs"}], "sheets": [], "fade": "", "fadeAt": "", "created": 11, "updated": 11, "sample": true, "id": "v-avemaria"}, {"title": "Ave Maria (Bach/Gounod)", "artist": "J. S. Bach / Charles Gounod", "key": "C", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 3:05 (canal Flute Graffiti no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=19hKYDejhwE"}], "sheets": [], "fade": "", "fadeAt": "", "created": 12, "updated": 12, "sample": true, "id": "v-avegounod"}, {"title": "Marcha Nupcial", "artist": "Felix Mendelssohn", "key": "C", "bpm": "", "notes": "Playback sugerido: play-along violino e piano, 1:27 (canal Sheet Music For All no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=Q1ADDpG7VGA"}], "sheets": [], "fade": "", "fadeAt": "", "created": 13, "updated": 13, "sample": true, "id": "v-mendelssohn"}, {"title": "Marcha Nupcial (Coro Nupcial)", "artist": "Richard Wagner", "key": "Bb", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 1:27 (canal first violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=VYQeR8Mb2h8"}], "sheets": [], "fade": "", "fadeAt": "", "created": 14, "updated": 14, "sample": true, "id": "v-wagner"}, {"title": "Jesus, Alegria dos Homens", "artist": "J. S. Bach", "key": "G", "bpm": "", "notes": "Playback sugerido: backing track, 3:55 (canal Music Minded, Music Hearted no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=KjRpZxve4v8"}], "sheets": [], "fade": "", "fadeAt": "", "created": 15, "updated": 15, "sample": true, "id": "v-jesu"}, {"title": "Ária na Corda Sol", "artist": "J. S. Bach", "key": "D", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 5:08 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=dk1sYBB_ktE"}], "sheets": [], "fade": "", "fadeAt": "", "created": 16, "updated": 16, "sample": true, "id": "v-aria"}, {"title": "A Thousand Years", "artist": "Christina Perri", "key": "", "bpm": "", "notes": "Playback sugerido: backing track para violino, 4:46 (canal José Trinidad Violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=Z7PtXgBuxlg"}], "sheets": [], "fade": "", "fadeAt": "", "created": 17, "updated": 17, "sample": true, "id": "v-thousand"}, {"title": "Perfect", "artist": "Ed Sheeran", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / playback, 4:40 (canal GMS Easy Music no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=Dc1oH7ly2yg"}], "sheets": [], "fade": "", "fadeAt": "", "created": 18, "updated": 18, "sample": true, "id": "v-perfect"}, {"title": "Hallelujah", "artist": "Leonard Cohen", "key": "", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 3:19 (canal ViOLiNiA no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=TBww9J1Xcwo"}], "sheets": [], "fade": "", "fadeAt": "", "created": 19, "updated": 19, "sample": true, "id": "v-hallelujah"}, {"title": "Can't Help Falling in Love", "artist": "Elvis Presley", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 3:05 (canal Music Minded, Music Hearted no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=pQvi4f-fcto"}], "sheets": [], "fade": "", "fadeAt": "", "created": 20, "updated": 20, "sample": true, "id": "v-cant"}, {"title": "Trem-Bala", "artist": "Ana Vilela", "key": "", "bpm": "", "notes": "Playback sugerido: partitura com acompanhamento, 2:52 — confira se serve como playback (canal Partitura Descomplicada no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=LzA0MWdpLq0"}], "sheets": [], "fade": "", "fadeAt": "", "created": 21, "updated": 21, "sample": true, "id": "v-trem"}, {"title": "Amazing Grace", "artist": "Tradicional", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / backing track, 3:01 (canal ViOLiNiA no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral"], "links": [{"url": "https://www.youtube.com/watch?v=DA5QvTx9k7c"}], "sheets": [], "fade": "", "fadeAt": "", "created": 22, "updated": 22, "sample": true, "id": "v-amazing"}, {"title": "Adágio em Sol Menor", "artist": "Albinoni / Giazotto", "key": "Gm", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 6:45 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=1HGP_RtfwG0"}], "sheets": [], "fade": "", "fadeAt": "", "created": 23, "updated": 23, "sample": true, "id": "v-albinoni"}, {"title": "Meditação de Thaïs", "artist": "Jules Massenet", "key": "D", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 5:06 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=YzgHDehsdDA"}], "sheets": [], "fade": "", "fadeAt": "", "created": 24, "updated": 24, "sample": true, "id": "v-thais"}, {"title": "Segura na Mão de Deus", "artist": "Hino", "key": "", "bpm": "", "notes": "Playback sugerido: playback, 4:08 (canal Jane Nascimento no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral"], "links": [{"url": "https://www.youtube.com/watch?v=Ojk1Xv_1TZA"}], "sheets": [], "fade": "", "fadeAt": "", "created": 25, "updated": 25, "sample": true, "id": "v-segura"}, {"title": "Viva la Vida", "artist": "Coldplay", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / playback, 3:36 (canal GMS Easy Music no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party"], "links": [{"url": "https://www.youtube.com/watch?v=IjaX9NO8H7U"}], "sheets": [], "fade": "", "fadeAt": "", "created": 26, "updated": 26, "sample": true, "id": "v-vivalavida"}, {"title": "Bitter Sweet Symphony", "artist": "The Verve", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / backing track, 4:11 (canal ViOLiNiA no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party"], "links": [{"url": "https://www.youtube.com/watch?v=iBaRWCCb7kM"}], "sheets": [], "fade": "", "fadeAt": "", "created": 27, "updated": 27, "sample": true, "id": "v-bitter"}, {"title": "September", "artist": "Earth, Wind & Fire", "key": "", "bpm": "", "notes": "Playback sugerido: instrumental, 3:39 (canal n1klascom no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=a7Zle7sdTTs"}], "sheets": [], "fade": "", "fadeAt": "", "created": 28, "updated": 28, "sample": true, "id": "v-september"}, {"title": "Uptown Funk", "artist": "Mark Ronson ft. Bruno Mars", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 3:22 (canal Lolo García no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party"], "links": [{"url": "https://www.youtube.com/watch?v=J_17JndaLzE"}], "sheets": [], "fade": "", "fadeAt": "", "created": 29, "updated": 29, "sample": true, "id": "v-uptown"}, {"title": "La Vie en Rose", "artist": "Édith Piaf", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 4:19 (canal Davide Severino no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception"], "links": [{"url": "https://www.youtube.com/watch?v=b8eHVIRNols"}], "sheets": [], "fade": "", "fadeAt": "", "created": 30, "updated": 30, "sample": true, "id": "v-lavie"}, {"title": "Fly Me to the Moon", "artist": "Frank Sinatra", "key": "", "bpm": "", "notes": "Playback sugerido: backing track swing, 120 bpm, 6:36 (canal BBsound no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception"], "links": [{"url": "https://www.youtube.com/watch?v=hst2N9sxY0Q"}], "sheets": [], "fade": "", "fadeAt": "", "created": 31, "updated": 31, "sample": true, "id": "v-fly"}, {"title": "Garota de Ipanema", "artist": "Tom Jobim / Vinicius de Moraes", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 110 bpm, 6:08 (canal Guitare Improvisation no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception"], "links": [{"url": "https://www.youtube.com/watch?v=RRP73Ex2FJQ"}], "sheets": [], "fade": "", "fadeAt": "", "created": 32, "updated": 32, "sample": true, "id": "v-ipanema"}, {"title": "Por una Cabeza", "artist": "Carlos Gardel", "key": "", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 2:25 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=WwVGzJpkaYY"}], "sheets": [], "fade": "", "fadeAt": "", "created": 33, "updated": 33, "sample": true, "id": "v-porcabeza"}, {"title": "Czardas", "artist": "Vittorio Monti", "key": "Dm", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 5:03 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra", "party"], "links": [{"url": "https://www.youtube.com/watch?v=JwdpIJCTbyc"}], "sheets": [], "fade": "", "fadeAt": "", "created": 34, "updated": 34, "sample": true, "id": "v-czardas"}, {"title": "Dança Húngara nº 5", "artist": "Johannes Brahms", "key": "Gm", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 2:51 (canal José Trinidad Violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=1Si779aGMus"}], "sheets": [], "fade": "", "fadeAt": "", "created": 35, "updated": 35, "sample": true, "id": "v-brahms"}, {"title": "Primavera (As Quatro Estações), 1º mov.", "artist": "Antonio Vivaldi", "key": "E", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 3:52 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=HDXjfh8YdF4"}], "sheets": [], "fade": "", "fadeAt": "", "created": 36, "updated": 36, "sample": true, "id": "v-primavera"}, {"title": "Eine kleine Nachtmusik, 1º mov.", "artist": "W. A. Mozart", "key": "G", "bpm": "", "notes": "Playback sugerido: backing track, 6:02 (canal Ben Welch no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=2m0fMEPKwvw"}], "sheets": [], "fade": "", "fadeAt": "", "created": 37, "updated": 37, "sample": true, "id": "v-nachtmusik"}], "cats": [{"id": "wedding", "name": "Casamento", "color": "#c2185b", "order": 0}, {"id": "party", "name": "Festa", "color": "#e65100", "order": 1}, {"id": "funeral", "name": "Funeral", "color": "#546e7a", "order": 2}, {"id": "reception", "name": "Recepção", "color": "#00897b", "order": 3}, {"id": "orchestra", "name": "Orquestra", "color": "#5e35b1", "order": 4}], "events": []};
@@ -232,7 +241,7 @@ const song=id=>S.songs.find(s=>s.id===id);
 const evOf=id=>S.events.find(e=>e.id===id);
 const chips=s=>(s.cats||[]).map(catOf).filter(Boolean).map(c=>`<span class="chip" style="--c:${hex(c.color)}">${esc(c.name)}</span>`).join('');
 const links=s=>(s.links||[]).filter(l=>okUrl(l.url));
-function playBtn(u){const i=srcInfo(u);return `<a class="play" style="--sc:${i.color}" href="${esc(u)}" target="_blank" rel="noopener">${PLAY}${esc(i.label)}</a>`}
+function playBtn(u,id){const i=srcInfo(u);if(id&&ytId(u))return `<button class="play" style="--sc:${i.color};border:0" data-act="yt" data-id="${esc(id)}" data-u="${esc(u)}">${PLAY}${esc(i.label)}</button>`;return `<a class="play" style="--sc:${i.color}" href="${esc(u)}" target="_blank" rel="noopener">${PLAY}${esc(i.label)}</a>`}
 function fmtDate(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?new Date(+m[1],m[2]-1,+m[3]):null}
 
 function filtered(){const{cat,q,sort}=S.ui;let l=S.songs.slice();
@@ -243,7 +252,7 @@ function filtered(){const{cat,q,sort}=S.ui;let l=S.songs.slice();
   else l.sort((a,b)=>String(a.title).localeCompare(b.title));return l}
 
 function row(s,extra='',n='',cls=''){const l=links(s)[0],ns=(s.sheets||[]).length;
-  return `<li class="song${cls}" data-act="open" data-id="${esc(s.id)}">${n}<div class="t"><b>${esc(s.title)}${s.sample?'<span class="tag">sugestão</span>':''}</b><span>${esc(s.artist||'')}</span><div class="chips">${chips(s)}</div></div><span class="key" title="Tom">${esc(s.key||'–')}</span><div class="acts">${l?playBtn(l.url):'<span class="play off">Sem link</span>'}${hasAud(s)?`<button class="sh here" data-act="here" data-id="${esc(s.id)}">${PLAY}Tocar aqui</button>`:''}<button class="sh" data-act="sheet" data-id="${esc(s.id)}" ${ns?'':'disabled'}>Partitura${ns>1?' · '+ns:''}</button>${extra}</div></li>`}
+  return `<li class="song${cls}" data-act="open" data-id="${esc(s.id)}">${n}<div class="t"><b>${esc(s.title)}${s.sample?'<span class="tag">sugestão</span>':''}</b><span>${esc(s.artist||'')}</span><div class="chips">${chips(s)}</div></div><span class="key" title="Tom">${esc(s.key||'–')}</span><div class="acts">${l?playBtn(l.url,s.id):'<span class="play off">Sem link</span>'}${hasAud(s)?`<button class="sh here" data-act="here" data-id="${esc(s.id)}">${PLAY}Tocar aqui</button>`:''}<button class="sh" data-act="sheet" data-id="${esc(s.id)}" ${ns?'':'disabled'}>Partitura${ns>1?' · '+ns:''}</button>${extra}</div></li>`}
 
 function render(){
   const loading=false;drawSyncBtn();
@@ -296,7 +305,7 @@ function ask(t,m,fn,back,y){pending={fn,back};openM({type:'confirm',t,m,y})}
 function songM(s){const l=links(s),sh=s.sheets||[];
   return `<div class="mh"><div><h2>${esc(s.title)}</h2><p class="mut">${esc(s.artist||'')}</p></div><button class="x" data-act="close" aria-label="Fechar">✕</button></div><div class="chips">${chips(s)}</div>
   ${s.key||s.bpm?`<dl class="facts">${s.key?`<div><dt>Tom</dt><dd>${esc(s.key)}</dd></div>`:''}${s.bpm?`<div><dt>Andamento</dt><dd>${esc(s.bpm)} bpm</dd></div>`:''}</dl>`:''}
-  <h3>Ouvir</h3><div class="plays">${l.map(x=>playBtn(x.url)).join('')||'<p class="mut">Nenhum link para ouvir ainda.</p>'}</div>
+  <h3>Ouvir</h3><div class="plays">${l.map(x=>playBtn(x.url,s.id)+(ytId(x.url)?`<a class="sh" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir no YouTube ↗</a>`:'')).join('')||'<p class="mut">Nenhum link para ouvir ainda.</p>'}</div>
   <h3>Tocar no app, com fade-out</h3>${hasAud(s)?`<div class="plays"><button class="play" style="--sc:var(--acc)" data-act="here" data-id="${esc(s.id)}">${PLAY}Tocar aqui</button><label class="sh fileb">Trocar áudio<input type="file" data-aud="${esc(s.id)}" accept="audio/*,video/mp4,video/webm"></label><button class="sh" data-act="audDel" data-id="${esc(s.id)}">Remover áudio</button></div><p class="hint" style="margin-top:8px">${esc(s.audio?.name||audioNames.get(s.id)||'Áudio')} · ${s.audio?.driveId?'no Google Drive':hasAudio.has(s.id)?(driveOn()?'enviando ao Google Drive…':'salvo neste aparelho'):'no Google Drive'}${s.fadeAt?' · fade automático em '+esc(s.fadeAt):''}</p>`:`<label class="up">Escolher arquivo de áudio (MP3, M4A, WAV…)<input type="file" data-aud="${esc(s.id)}" accept="audio/*,video/mp4,video/webm"></label><p class="hint">O fade-out funciona com o áudio tocado aqui no app. O arquivo fica salvo neste aparelho e, com o Google Drive conectado, também na sua pasta Repertório. Os links do YouTube e do Spotify abrem fora do app, onde não é possível controlar o volume.</p>`}
   <h3>Partituras</h3>${sh.length?`<div class="plays">${sh.map((x,i)=>`<button class="sh" data-act="sheet" data-id="${esc(s.id)}" data-i="${i}">${esc(x.name)}</button>`).join('')}</div>`:'<p class="mut">Nenhuma partitura anexada.</p>'}
   ${s.notes?`<h3>Observações</h3><p class="notes">${esc(s.notes)}</p>`:''}
@@ -409,6 +418,7 @@ document.addEventListener('click',e=>{
     case 'addToEv':addTo(document.getElementById('evsel').value,id);break;
     case 'yes':{const p=pending;pending=null;if(p?.back)openM({type:p.back});else closeM();p?.fn();break}
     case 'no':{const p=pending;pending=null;if(p?.back)openM({type:p.back});else closeM();break}
+    case 'yt':{if(modal?.type==='song')closeM();const ev=S.ui.view==='events'&&S.ui.ev&&evOf(S.ui.ev);playYT(id,ev?(ev.songIds||[]).filter(song):[],b.dataset.u);break}
     case 'here':{if(modal?.type==='song')closeM();const ev=S.ui.view==='events'&&S.ui.ev&&evOf(S.ui.ev);playSong(id,ev?(ev.songIds||[]).filter(song):[]);break}
     case 'audDel':{const s=song(id);ask(`Remover o áudio de “${s?s.title:''}”?`,'O arquivo é apagado deste aparelho e do Google Drive. A música continua no catálogo.',async()=>{if(P.song===id)closePlayer();await audioDel(id);render()},null,'Remover');break}
     case 'cats':openM({type:'cats'});break;
@@ -459,7 +469,7 @@ M.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('change',e=>{if(e.target.id==='selev')S.selEv=e.target.value});
 M.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='newcat'){e.preventDefault();addCat()}
   if(e.key==='Enter'&&e.target.id==='f-shurl'){e.preventDefault();M.querySelector('[data-act=addSheetLink]').click()}});
-document.addEventListener('keydown',e=>{const tg=e.target.tagName;if(!modal&&P.song&&!/INPUT|TEXTAREA|SELECT/.test(tg)){if(e.key==='f'||e.key==='F'){e.preventDefault();fadeBtn()}else if(e.key===' '&&tg!=='BUTTON'){e.preventDefault();togglePlay()}}
+document.addEventListener('keydown',e=>{const tg=e.target.tagName;if(!modal&&P.song&&!/INPUT|TEXTAREA|SELECT/.test(tg)){if(e.key==='f'||e.key==='F'){e.preventDefault();fadeBtn()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();skip(e.key==='ArrowRight'?10:-10)}else if(e.key===' '&&tg!=='BUTTON'){e.preventDefault();togglePlay()}}
   if(modal?.type==='viewer'&&modal.q&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){M.querySelector(`[data-act=vsong][data-d="${e.key==='ArrowRight'?1:-1}"]:not(:disabled)`)?.click()}
   if(e.key==='Escape'&&modal){if(modal.type==='editor')cancelEditor();else if(modal.type==='confirm')M.querySelector('[data-act=no]').click();else closeM()}});
 document.getElementById('q').addEventListener('input',e=>{S.ui.q=e.target.value;render()});
@@ -591,46 +601,86 @@ function downloadBackup(){const b=new Blob([JSON.stringify(snapshotData(),null,1
 async function importBackup(f){try{const R=JSON.parse(await f.text());if(!mergeIn(R)||!Array.isArray(R.songs))throw 0;scheduleSync();toast('Backup importado')}catch(e){toast('Este arquivo não é um backup do Repertório')}}
 
 const PAUSE='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1h2v8H2zM6 1h2v8H6z"/></svg>',PLAYB='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1l6.5 4-6.5 4z"/></svg>';
-const P={el:new Audio(),ctx:null,gain:null,song:null,queue:[],fading:false,fadeLen:6,fadeAt:0,url:null,t0:0,timer:0,raf:0,seeking:false};
+const P={el:new Audio(),ctx:null,gain:null,song:null,queue:[],fading:false,fadeLen:6,fadeAt:0,url:null,t0:0,timer:0,raf:0,seeking:false,mode:'audio',yt:null,ytReady:false,ytPaused:true,ytPending:null,ytPoll:0,ytUrl:'',iosWarned:false};
 P.el.preload='auto';
 const $=id=>document.getElementById(id);
 const mmss=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function parseT(v){v=String(v||'').trim();if(!v)return 0;const m=/^(\d+):(\d{1,2})$/.exec(v);return m?+m[1]*60+ +m[2]:(+v>0?+v:0)}
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function ytId(u){try{const x=new URL(u),hn=x.hostname.replace(/^(www|m|music)\./,'');if(hn==='youtu.be')return x.pathname.slice(1).split('/')[0]||null;
+  if(/(^|\.)youtube(-nocookie)?\.com$/.test(hn)){if(x.pathname==='/watch')return x.searchParams.get('v');const m=x.pathname.match(/^\/(shorts|embed|live|v)\/([\w-]{6,})/);if(m)return m[2]}}catch(e){}return null}
+function ytStart(u){try{const t=new URL(u).searchParams.get('t')||'';const m=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(t);return m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0}catch(e){return 0}}
+const songYT=s=>{for(const l of links(s||{})){const v=ytId(l.url);if(v)return{v,u:l.url}}return null};
+const playable=s=>!!s&&(hasAud(s)||!!songYT(s));
+const isYT=()=>P.mode==='yt';
+const pPaused=()=>isYT()?P.ytPaused:P.el.paused;
+const pTime=()=>isYT()?(P.ytReady&&P.yt.getCurrentTime?P.yt.getCurrentTime()||0:0):P.el.currentTime||0;
+const pDur=()=>isYT()?(P.ytReady&&P.yt.getDuration?P.yt.getDuration()||0:0):P.el.duration||0;
+function pSeek(t){const d=pDur();t=Math.max(0,d?Math.min(d-.2,t):t);if(isYT()){if(P.ytReady)P.yt.seekTo(t,true)}else P.el.currentTime=t;uiTime()}
+function pPause(){if(isYT()){if(P.ytReady)P.yt.pauseVideo()}else P.el.pause()}
+function skip(s){if(!P.song)return;pSeek(pTime()+s)}
 function ensureCtx(){if(P.ctx)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;P.ctx=new C();const src=P.ctx.createMediaElementSource(P.el);P.gain=P.ctx.createGain();src.connect(P.gain);P.gain.connect(P.ctx.destination)}catch(e){P.ctx=null;P.gain=null}}
-function setGain(v){if(P.gain){const g=P.gain.gain,t=P.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(v,t)}else P.el.volume=v}
+function setGain(v){if(isYT()){if(P.ytReady)P.yt.setVolume(Math.round(v*100));return}if(P.gain){const g=P.gain.gain,t=P.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(v,t)}else P.el.volume=v}
+function fadeSettings(id){const s=song(id);P.fadeLen=+(s&&s.fade)>0?+s.fade:(+$('pl-fl').value||6);P.fadeAt=parseT(s&&s.fadeAt)}
+function stopYT(){clearInterval(P.ytPoll);if(P.ytReady)try{P.yt.stopVideo()}catch(e){}P.ytPaused=true}
 async function playSong(id,queue){const v=await audioGet(id);if(!v){toast('Escolha primeiro o arquivo de áudio desta música');openM({type:'song',id});return}
   ensureCtx();try{await P.ctx?.resume()}catch(e){}
-  stopFade(true);if(P.url)URL.revokeObjectURL(P.url);P.url=URL.createObjectURL(v.blob);P.el.src=P.url;P.song=id;P.queue=queue||[];
-  const s=song(id);P.fadeLen=+(s&&s.fade)>0?+s.fade:(+$('pl-fl').value||6);P.fadeAt=parseT(s&&s.fadeAt);
-  setGain(1);drawPlayer();try{await P.el.play()}catch(e){toast('Toque no botão de play para começar')}drawPlayer()}
-async function togglePlay(){if(!P.song)return;if(P.el.paused){ensureCtx();try{await P.ctx?.resume()}catch(e){}if(P.el.ended||P.el.currentTime>=P.el.duration-.05)P.el.currentTime=0;setGain(1);try{await P.el.play()}catch(e){}}else{stopFade(true);P.el.pause()}drawPlayer()}
-function fadeBtn(){if(P.fading){stopFade(false);toast('Fade cancelado');return}if(P.el.paused)return;startFade()}
+  stopFade(true);if(isYT())stopYT();P.mode='audio';if(P.url)URL.revokeObjectURL(P.url);P.url=URL.createObjectURL(v.blob);P.el.src=P.url;P.song=id;P.queue=queue||[];
+  fadeSettings(id);setGain(1);drawPlayer();try{await P.el.play()}catch(e){toast('Toque no botão de play para começar')}drawPlayer()}
+let ytApiP=null;
+function loadYT(){if(window.YT&&YT.Player)return Promise.resolve();if(!ytApiP)ytApiP=new Promise((res,rej)=>{const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{try{prev&&prev()}catch(e){}res()};
+  loadScript('https://www.youtube.com/iframe_api').catch(e=>{ytApiP=null;rej(e)})});return ytApiP}
+async function playYT(id,queue,url){const s=song(id),y=url&&ytId(url)?{v:ytId(url),u:url}:songYT(s);if(!y){toast('Este link não é de um vídeo do YouTube');return}
+  stopFade(true);if(!isYT()){P.el.pause()}clearInterval(P.ytPoll);
+  P.mode='yt';P.song=id;P.queue=queue||[];P.ytUrl=y.u;P.ytPaused=true;fadeSettings(id);P.ytPending={videoId:y.v,startSeconds:ytStart(y.u)};drawPlayer();
+  try{await loadYT()}catch(e){toast('Não foi possível carregar o YouTube. Verifique a internet.');return}
+  if(P.song!==id)return;
+  if(P.ytReady){P.yt.setVolume(100);P.yt.loadVideoById(P.ytPending);P.ytPending=null}
+  else if(!P.yt){P.yt=new YT.Player('ytp',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
+    onReady:e=>{P.ytReady=true;e.target.setVolume(100);if(P.ytPending&&isYT()){e.target.loadVideoById(P.ytPending);P.ytPending=null}},
+    onStateChange:e=>{if(!isYT())return;P.ytPaused=!(e.data===1||e.data===3);drawPlayer();uiTime()},
+    onError:e=>{if(!isYT())return;P.ytPaused=true;drawPlayer();toast(e.data===101||e.data===150?'O dono deste vídeo não permite tocar fora do YouTube. Use “Abrir no YouTube ↗”.':'Não foi possível tocar este vídeo no app.')}}})}
+  P.ytPoll=setInterval(uiTime,250)}
+function playAny(id,queue){const s=song(id);if(hasAud(s))return playSong(id,queue);if(songYT(s))return playYT(id,queue);toast('Esta música não tem áudio nem vídeo do YouTube para tocar no app')}
+async function togglePlay(){if(!P.song)return;
+  if(pPaused()){const d=pDur();if(d&&pTime()>=d-.3)pSeek(0);setGain(1);
+    if(isYT()){if(P.ytReady)P.yt.playVideo()}else{ensureCtx();try{await P.ctx?.resume()}catch(e){}try{await P.el.play()}catch(e){}}}
+  else{stopFade(true);pPause()}drawPlayer()}
+function fadeBtn(){if(P.fading){stopFade(false);toast('Fade cancelado');return}if(pPaused())return;startFade()}
 function startFade(){const d=Math.max(1,P.fadeLen);P.fading=true;P.t0=performance.now();
-  if(P.gain){const g=P.gain.gain,t=P.ctx.currentTime,cur=Math.max(g.value,.0001),n=128,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=cur*Math.cos(i/(n-1)*Math.PI/2);c[n-1]=0;g.cancelScheduledValues(t);g.setValueCurveAtTime(c,t,d)}
+  if(isYT()&&isIOS&&!P.iosWarned){P.iosWarned=true;toast('No iPhone/iPad o YouTube não deixa o app baixar o volume: o vídeo vai parar no fim do fade. Para um fade suave, use o arquivo de áudio.')}
+  if(!isYT()&&P.gain){const g=P.gain.gain,t=P.ctx.currentTime,cur=Math.max(g.value,.0001),n=128,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=cur*Math.cos(i/(n-1)*Math.PI/2);c[n-1]=0;g.cancelScheduledValues(t);g.setValueCurveAtTime(c,t,d)}
   clearTimeout(P.timer);P.timer=setTimeout(endFade,d*1000+80);
-  const tick=()=>{if(!P.fading)return;const p=Math.min(1,(performance.now()-P.t0)/(d*1000));if(!P.gain)P.el.volume=Math.max(0,Math.cos(p*Math.PI/2));
+  const tick=()=>{if(!P.fading)return;const p=Math.min(1,(performance.now()-P.t0)/(d*1000)),v=Math.max(0,Math.cos(p*Math.PI/2));
+    if(isYT()){if(P.ytReady)P.yt.setVolume(Math.round(v*100))}else if(!P.gain)P.el.volume=v;
     $('pl-fp').style.width=(p*100)+'%';$('pl-f').textContent='Cancelar fade · '+Math.ceil(d*(1-p))+' s';P.raf=requestAnimationFrame(tick)};tick();drawPlayer()}
-function endFade(){P.fading=false;cancelAnimationFrame(P.raf);P.el.pause();try{P.el.currentTime=0}catch(e){}setGain(1);$('pl-fp').style.width='0';drawPlayer();toast('Música finalizada com fade-out')}
+function endFade(){P.fading=false;cancelAnimationFrame(P.raf);pPause();pSeek(0);setTimeout(()=>setGain(1),300);$('pl-fp').style.width='0';drawPlayer();toast('Música finalizada com fade-out')}
 function stopFade(silent){if(!P.fading)return;P.fading=false;clearTimeout(P.timer);cancelAnimationFrame(P.raf);$('pl-fp').style.width='0';
-  if(P.gain&&!silent){const g=P.gain.gain,t=P.ctx.currentTime;const v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);g.linearRampToValueAtTime(1,t+.5)}else setGain(1);drawPlayer()}
-function nextId(){const i=P.queue.indexOf(P.song);return i<0?null:P.queue.slice(i+1).find(x=>hasAud(song(x)))||null}
-function closePlayer(){stopFade(true);P.el.pause();P.song=null;P.el.removeAttribute('src');if(P.url){URL.revokeObjectURL(P.url);P.url=null}drawPlayer()}
-function drawPlayer(){const on=!!P.song;$('pl').hidden=!on;document.body.classList.toggle('playing',on);if(!on)return;
+  if(!isYT()&&P.gain&&!silent){const g=P.gain.gain,t=P.ctx.currentTime;const v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);g.linearRampToValueAtTime(1,t+.5)}else setGain(1);drawPlayer()}
+function nextId(){const i=P.queue.indexOf(P.song);return i<0?null:P.queue.slice(i+1).find(x=>playable(song(x)))||null}
+function closePlayer(){stopFade(true);P.el.pause();stopYT();P.song=null;P.el.removeAttribute('src');if(P.url){URL.revokeObjectURL(P.url);P.url=null}P.mode='audio';drawPlayer()}
+function uiTime(){if(!P.song)return;const c=pTime(),d=pDur();$('pl-c').textContent=mmss(c);$('pl-d').textContent=mmss(d);if(!P.seeking&&d)$('pl-s').value=Math.round(c/d*1000);
+  if(P.fadeAt&&!P.fading&&!pPaused()&&c>=P.fadeAt&&c<P.fadeAt+1.5)startFade()}
+function drawPlayer(){const on=!!P.song,yt=on&&isYT();$('pl').hidden=!on;$('ytw').hidden=!yt;document.body.classList.toggle('playing',on);document.body.classList.toggle('ytm',yt);if(!on)return;
+  document.documentElement.style.setProperty('--plh',$('pl').offsetHeight+'px');
   const s=song(P.song);$('pl-t').textContent=s?s.title+(s.artist?' — '+s.artist:''):'';
-  const pp=$('pl-pp');pp.innerHTML=P.el.paused?PLAYB:PAUSE;pp.setAttribute('aria-label',P.el.paused?'Tocar':'Pausar');
+  if(yt){$('yt-t').textContent=s?s.title:'';$('yt-o').href=okUrl(P.ytUrl)?P.ytUrl:'#'}
+  const pp=$('pl-pp'),pz=pPaused();pp.innerHTML=pz?PLAYB:PAUSE;pp.setAttribute('aria-label',pz?'Tocar':'Pausar');
   const sel=$('pl-fl');if(![...sel.options].some(o=>+o.value===P.fadeLen)){const o=document.createElement('option');o.value=P.fadeLen;o.textContent='Fade '+P.fadeLen+' s';sel.append(o)}sel.value=String(P.fadeLen);
-  const f=$('pl-f');f.classList.toggle('on',P.fading);f.disabled=!P.fading&&P.el.paused;if(!P.fading)f.textContent='Finalizar com fade';
+  const f=$('pl-f');f.classList.toggle('on',P.fading);f.disabled=!P.fading&&pz;if(!P.fading)f.textContent='Finalizar com fade';
   $('pl-n').hidden=!nextId()}
-P.el.addEventListener('timeupdate',()=>{const d=P.el.duration||0;$('pl-c').textContent=mmss(P.el.currentTime);$('pl-d').textContent=mmss(d);if(!P.seeking&&d)$('pl-s').value=Math.round(P.el.currentTime/d*1000);
-  if(P.fadeAt&&!P.fading&&!P.el.paused&&P.el.currentTime>=P.fadeAt&&P.el.currentTime<P.fadeAt+1.5)startFade()});
-for(const ev of['play','pause','ended','loadedmetadata'])P.el.addEventListener(ev,()=>{if(ev==='loadedmetadata')$('pl-d').textContent=mmss(P.el.duration);drawPlayer()});
+P.el.addEventListener('timeupdate',()=>{if(!isYT())uiTime()});
+for(const ev of['play','pause','ended','loadedmetadata'])P.el.addEventListener(ev,()=>{if(isYT())return;if(ev==='loadedmetadata')$('pl-d').textContent=mmss(P.el.duration);drawPlayer()});
+addEventListener('resize',()=>{if(P.song)document.documentElement.style.setProperty('--plh',$('pl').offsetHeight+'px')});
 $('pl-pp').addEventListener('click',togglePlay);
+$('pl-b').addEventListener('click',()=>skip(-10));
+$('pl-a').addEventListener('click',()=>skip(10));
 $('pl-f').addEventListener('click',fadeBtn);
 $('pl-fl').addEventListener('change',e=>{P.fadeLen=+e.target.value});
-$('pl-n').addEventListener('click',()=>{const n=nextId();if(n)playSong(n,P.queue)});
+$('pl-n').addEventListener('click',()=>{const n=nextId();if(n)playAny(n,P.queue)});
 $('pl-x').addEventListener('click',closePlayer);
 $('pl-s').addEventListener('input',()=>{P.seeking=true});
-$('pl-s').addEventListener('change',e=>{const d=P.el.duration;if(d)P.el.currentTime=e.target.value/1000*d;P.seeking=false});
+$('pl-s').addEventListener('change',e=>{const d=pDur();P.seeking=false;if(d)pSeek(e.target.value/1000*d)});
 
 /* ---------- theme ---------- */
 const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
