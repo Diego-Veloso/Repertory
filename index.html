@@ -1,6 +1,8 @@
-<!DOCTYPE html><!-- Repertório · versão 6 -->
+<!DOCTYPE html><!-- Repertório · versão 8 -->
 <!--
   Histórico de versões
+  v8 (17/12/2026) Versão para hospedar no GitHub: dados salvos no aparelho e sincronizados com o Google Drive (catálogo, playlists, partituras e áudios); backup em arquivo; partituras em PDF exibidas página por página; ícone em icon.png.
+  v7 (17/12/2026) Ícone do app para a tela de início (iOS e Android) e ícone da aba.
   v6 (17/12/2026) Músicas sugeridas para violino com playbacks do YouTube; excluir várias músicas de uma vez; número da versão no rodapé.
   v5 (17/12/2026) Links de busca identificados como "busca", com instruções para salvar a versão exata.
   v4 (17/12/2026) Playlists de eventos: seleção rápida de músicas, filtro por categoria, partituras em sequência.
@@ -10,7 +12,9 @@
 -->
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Repertório</title>
-<meta name="claude:search" content="Catálogo de músicas de um músico para eventos. As músicas ficam organizadas por categoria, como casamento, festa, funeral, recepção e orquestra, cada uma com links para ouvir no YouTube, Spotify ou outras fontes e partituras em PDF ou imagem. Tem busca, visualizador de partituras e playlists por evento, com seleção rápida de músicas e partituras em sequência para tocar no evento. Parecido com um gerenciador de setlist ou pasta de repertório.">
+<meta name="description" content="Catálogo de músicas de um músico para eventos. As músicas ficam organizadas por categoria, como casamento, festa, funeral, recepção e orquestra, cada uma com links para ouvir no YouTube, Spotify ou outras fontes e partituras em PDF ou imagem. Tem busca, visualizador de partituras e playlists por evento, com seleção rápida de músicas e partituras em sequência para tocar no evento. Parecido com um gerenciador de setlist ou pasta de repertório.">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" type="image/png" href="icon.png"><link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Repertório"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b1b3d">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +42,7 @@ header .btn:not(.pri){background:rgba(255,255,255,.08);border-color:rgba(255,255
 header::after{content:"";position:absolute;right:-60px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(224,78,95,.35),transparent 70%);pointer-events:none}
 </style>
 <header><div class="wrap hd"><div><h1>Repertório</h1><p class="sub" id="stat">Abrindo seu catálogo…</p></div>
-<div class="hact"><button class="btn" data-act="newEvent">Nova playlist</button><button class="btn pri" data-act="newSong">+ Adicionar música</button></div></div></header>
+<div class="hact"><button class="btn" id="syncb" data-act="drive">Google Drive</button><button class="btn" data-act="newEvent">Nova playlist</button><button class="btn pri" data-act="newSong">+ Adicionar música</button></div></div></header>
 
 <style>
 nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
@@ -58,6 +62,8 @@ nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--b
 .selbar[hidden]{display:none}.selbar b{margin-right:auto}.selbar .in{width:auto;max-width:260px;background:var(--bg)}
 .pick{width:24px;height:24px;accent-color:var(--acc);margin:0;cursor:pointer}
 .song.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--bg))}
+.pdfw{width:100%;padding:8px;display:grid;gap:8px}.pdfw canvas{width:100%;height:auto;display:block;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.note .btn{margin-left:8px;vertical-align:middle}.drv p{margin:6px 0}.ok{color:#128a3e;font-weight:600}.bad{color:var(--acc);font-weight:600}
 .vnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vnav span{color:var(--mut);font-size:14px}
 </style>
 <nav><div class="wrap"><div class="views"><button data-act="view" data-v="songs" aria-pressed="true">Músicas</button><button data-act="view" data-v="events" aria-pressed="false">Playlists de eventos</button></div>
@@ -99,7 +105,7 @@ main{padding-block:16px 64px}
 @media(max-width:640px){.set .song{grid-template-columns:auto minmax(0,1fr)}.set .song .t{grid-column:auto}.set .song .key{display:none}.set .song .acts{grid-column:1/-1;justify-content:flex-start}}
 </style>
 <main class="wrap" id="main"><p class="mut">Carregando…</p></main>
-<footer class="wrap" style="color:var(--mut);font-size:13px;padding-block:0 32px">Repertório · versão 6</footer>
+<footer class="wrap" style="color:var(--mut);font-size:13px;padding-block:0 32px">Repertório · versão 8</footer>
 
 <style>
 .ov{position:fixed;inset:0;z-index:30;background:rgba(12,8,16,.6);display:flex;justify-content:center;align-items:flex-start;padding:5vh 12px;overflow-y:auto}
@@ -178,9 +184,10 @@ const PAL=['#c2185b','#e65100','#546e7a','#00897b','#5e35b1','#1565c0','#9e7b00'
 const SRC={yt:['YouTube','#d4150b'],sp:['Spotify','#128a3e'],am:['Apple Music','#e0203c'],sc:['SoundCloud','#d94800'],dz:['Deezer','#7b2fd6'],gd:['Google Drive','#1a73e8'],db:['Dropbox','#0061fe']};
 const PLAY='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>';
 const main=document.getElementById('main'),M=document.getElementById('modal'),T=document.getElementById('toast');
-const S={songs:[],cats:[],events:[],ok:{},selMode:false,sel:new Set(),selEv:'',ui:{view:'songs',cat:'all',q:'',sort:'title',ev:null}};
-let db=null,assets=null,noDb=false,slow=false,modal=null,draft=null,pending=null,tt=0;
-const chains={};
+const S={songs:[],cats:[],events:[],deleted:{},ok:{},selMode:false,sel:new Set(),selEv:'',ui:{view:'songs',cat:'all',q:'',sort:'title',ev:null}};
+let modal=null,draft=null,pending=null,tt=0;
+const GOOGLE_CLIENT_ID=''; /* opcional: cole aqui o ID do cliente OAuth do Google (também pode ser informado dentro do app) */
+const SEED={"songs": [{"title": "Cânone em Ré", "artist": "Johann Pachelbel", "key": "D", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 6:21 (canal José Trinidad Violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=r-VJLy2-f6Q"}], "sheets": [], "fade": "", "fadeAt": "", "created": 10, "updated": 10, "sample": true, "id": "v-canon"}, {"title": "Ave Maria", "artist": "Franz Schubert", "key": "Bb", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano em Si♭, 4:55 (canal All Things Piano no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=p6uFJxLNZcs"}], "sheets": [], "fade": "", "fadeAt": "", "created": 11, "updated": 11, "sample": true, "id": "v-avemaria"}, {"title": "Ave Maria (Bach/Gounod)", "artist": "J. S. Bach / Charles Gounod", "key": "C", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 3:05 (canal Flute Graffiti no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=19hKYDejhwE"}], "sheets": [], "fade": "", "fadeAt": "", "created": 12, "updated": 12, "sample": true, "id": "v-avegounod"}, {"title": "Marcha Nupcial", "artist": "Felix Mendelssohn", "key": "C", "bpm": "", "notes": "Playback sugerido: play-along violino e piano, 1:27 (canal Sheet Music For All no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=Q1ADDpG7VGA"}], "sheets": [], "fade": "", "fadeAt": "", "created": 13, "updated": 13, "sample": true, "id": "v-mendelssohn"}, {"title": "Marcha Nupcial (Coro Nupcial)", "artist": "Richard Wagner", "key": "Bb", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 1:27 (canal first violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=VYQeR8Mb2h8"}], "sheets": [], "fade": "", "fadeAt": "", "created": 14, "updated": 14, "sample": true, "id": "v-wagner"}, {"title": "Jesus, Alegria dos Homens", "artist": "J. S. Bach", "key": "G", "bpm": "", "notes": "Playback sugerido: backing track, 3:55 (canal Music Minded, Music Hearted no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=KjRpZxve4v8"}], "sheets": [], "fade": "", "fadeAt": "", "created": 15, "updated": 15, "sample": true, "id": "v-jesu"}, {"title": "Ária na Corda Sol", "artist": "J. S. Bach", "key": "D", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 5:08 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=dk1sYBB_ktE"}], "sheets": [], "fade": "", "fadeAt": "", "created": 16, "updated": 16, "sample": true, "id": "v-aria"}, {"title": "A Thousand Years", "artist": "Christina Perri", "key": "", "bpm": "", "notes": "Playback sugerido: backing track para violino, 4:46 (canal José Trinidad Violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=Z7PtXgBuxlg"}], "sheets": [], "fade": "", "fadeAt": "", "created": 17, "updated": 17, "sample": true, "id": "v-thousand"}, {"title": "Perfect", "artist": "Ed Sheeran", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / playback, 4:40 (canal GMS Easy Music no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=Dc1oH7ly2yg"}], "sheets": [], "fade": "", "fadeAt": "", "created": 18, "updated": 18, "sample": true, "id": "v-perfect"}, {"title": "Hallelujah", "artist": "Leonard Cohen", "key": "", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 3:19 (canal ViOLiNiA no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=TBww9J1Xcwo"}], "sheets": [], "fade": "", "fadeAt": "", "created": 19, "updated": 19, "sample": true, "id": "v-hallelujah"}, {"title": "Can't Help Falling in Love", "artist": "Elvis Presley", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 3:05 (canal Music Minded, Music Hearted no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=pQvi4f-fcto"}], "sheets": [], "fade": "", "fadeAt": "", "created": 20, "updated": 20, "sample": true, "id": "v-cant"}, {"title": "Trem-Bala", "artist": "Ana Vilela", "key": "", "bpm": "", "notes": "Playback sugerido: partitura com acompanhamento, 2:52 — confira se serve como playback (canal Partitura Descomplicada no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=LzA0MWdpLq0"}], "sheets": [], "fade": "", "fadeAt": "", "created": 21, "updated": 21, "sample": true, "id": "v-trem"}, {"title": "Amazing Grace", "artist": "Tradicional", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / backing track, 3:01 (canal ViOLiNiA no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral"], "links": [{"url": "https://www.youtube.com/watch?v=DA5QvTx9k7c"}], "sheets": [], "fade": "", "fadeAt": "", "created": 22, "updated": 22, "sample": true, "id": "v-amazing"}, {"title": "Adágio em Sol Menor", "artist": "Albinoni / Giazotto", "key": "Gm", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 6:45 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=1HGP_RtfwG0"}], "sheets": [], "fade": "", "fadeAt": "", "created": 23, "updated": 23, "sample": true, "id": "v-albinoni"}, {"title": "Meditação de Thaïs", "artist": "Jules Massenet", "key": "D", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 5:06 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=YzgHDehsdDA"}], "sheets": [], "fade": "", "fadeAt": "", "created": 24, "updated": 24, "sample": true, "id": "v-thais"}, {"title": "Segura na Mão de Deus", "artist": "Hino", "key": "", "bpm": "", "notes": "Playback sugerido: playback, 4:08 (canal Jane Nascimento no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral"], "links": [{"url": "https://www.youtube.com/watch?v=Ojk1Xv_1TZA"}], "sheets": [], "fade": "", "fadeAt": "", "created": 25, "updated": 25, "sample": true, "id": "v-segura"}, {"title": "Viva la Vida", "artist": "Coldplay", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / playback, 3:36 (canal GMS Easy Music no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party"], "links": [{"url": "https://www.youtube.com/watch?v=IjaX9NO8H7U"}], "sheets": [], "fade": "", "fadeAt": "", "created": 26, "updated": 26, "sample": true, "id": "v-vivalavida"}, {"title": "Bitter Sweet Symphony", "artist": "The Verve", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / backing track, 4:11 (canal ViOLiNiA no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party"], "links": [{"url": "https://www.youtube.com/watch?v=iBaRWCCb7kM"}], "sheets": [], "fade": "", "fadeAt": "", "created": 27, "updated": 27, "sample": true, "id": "v-bitter"}, {"title": "September", "artist": "Earth, Wind & Fire", "key": "", "bpm": "", "notes": "Playback sugerido: instrumental, 3:39 (canal n1klascom no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=a7Zle7sdTTs"}], "sheets": [], "fade": "", "fadeAt": "", "created": 28, "updated": 28, "sample": true, "id": "v-september"}, {"title": "Uptown Funk", "artist": "Mark Ronson ft. Bruno Mars", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 3:22 (canal Lolo García no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party"], "links": [{"url": "https://www.youtube.com/watch?v=J_17JndaLzE"}], "sheets": [], "fade": "", "fadeAt": "", "created": 29, "updated": 29, "sample": true, "id": "v-uptown"}, {"title": "La Vie en Rose", "artist": "Édith Piaf", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 4:19 (canal Davide Severino no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception"], "links": [{"url": "https://www.youtube.com/watch?v=b8eHVIRNols"}], "sheets": [], "fade": "", "fadeAt": "", "created": 30, "updated": 30, "sample": true, "id": "v-lavie"}, {"title": "Fly Me to the Moon", "artist": "Frank Sinatra", "key": "", "bpm": "", "notes": "Playback sugerido: backing track swing, 120 bpm, 6:36 (canal BBsound no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception"], "links": [{"url": "https://www.youtube.com/watch?v=hst2N9sxY0Q"}], "sheets": [], "fade": "", "fadeAt": "", "created": 31, "updated": 31, "sample": true, "id": "v-fly"}, {"title": "Garota de Ipanema", "artist": "Tom Jobim / Vinicius de Moraes", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 110 bpm, 6:08 (canal Guitare Improvisation no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception"], "links": [{"url": "https://www.youtube.com/watch?v=RRP73Ex2FJQ"}], "sheets": [], "fade": "", "fadeAt": "", "created": 32, "updated": 32, "sample": true, "id": "v-ipanema"}, {"title": "Por una Cabeza", "artist": "Carlos Gardel", "key": "", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 2:25 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=WwVGzJpkaYY"}], "sheets": [], "fade": "", "fadeAt": "", "created": 33, "updated": 33, "sample": true, "id": "v-porcabeza"}, {"title": "Czardas", "artist": "Vittorio Monti", "key": "Dm", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 5:03 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra", "party"], "links": [{"url": "https://www.youtube.com/watch?v=JwdpIJCTbyc"}], "sheets": [], "fade": "", "fadeAt": "", "created": 34, "updated": 34, "sample": true, "id": "v-czardas"}, {"title": "Dança Húngara nº 5", "artist": "Johannes Brahms", "key": "Gm", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 2:51 (canal José Trinidad Violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=1Si779aGMus"}], "sheets": [], "fade": "", "fadeAt": "", "created": 35, "updated": 35, "sample": true, "id": "v-brahms"}, {"title": "Primavera (As Quatro Estações), 1º mov.", "artist": "Antonio Vivaldi", "key": "E", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 3:52 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=HDXjfh8YdF4"}], "sheets": [], "fade": "", "fadeAt": "", "created": 36, "updated": 36, "sample": true, "id": "v-primavera"}, {"title": "Eine kleine Nachtmusik, 1º mov.", "artist": "W. A. Mozart", "key": "G", "bpm": "", "notes": "Playback sugerido: backing track, 6:02 (canal Ben Welch no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=2m0fMEPKwvw"}], "sheets": [], "fade": "", "fadeAt": "", "created": 37, "updated": 37, "sample": true, "id": "v-nachtmusik"}], "cats": [{"id": "wedding", "name": "Casamento", "color": "#c2185b", "order": 0}, {"id": "party", "name": "Festa", "color": "#e65100", "order": 1}, {"id": "funeral", "name": "Funeral", "color": "#546e7a", "order": 2}, {"id": "reception", "name": "Recepção", "color": "#00897b", "order": 3}, {"id": "orchestra", "name": "Orquestra", "color": "#5e35b1", "order": 4}], "events": []};
 
 function norm(u){u=(u||'').trim();if(!u)return'';if(/^http:\/\//i.test(u))u='https://'+u.slice(7);if(!/^[a-z]+:\/\//i.test(u))u='https://'+u;return u}
 const isSearch=u=>{try{const x=new URL(u);return /youtube\.com$/.test(x.hostname)&&x.pathname.startsWith('/results')||/spotify\.com$/.test(x.hostname)&&x.pathname.startsWith('/search')||/apple\.com$/.test(x.hostname)&&x.pathname.includes('/search')}catch(e){return false}};
@@ -189,13 +196,19 @@ function srcInfo0(u){let h='';try{h=new URL(u).hostname.replace(/^(www|m|music|o
   const k=/(^|\.)youtube\.com$|^youtu\.be$/.test(h)?'yt':/spotify\.com$|^spotify\.link$/.test(h)?'sp':/(^|\.)apple\.com$/.test(h)?'am':/soundcloud\.com$/.test(h)?'sc':/deezer\.(com|page\.link)$/.test(h)?'dz':/drive\.google\.com$|docs\.google\.com$/.test(h)?'gd':/dropbox\.com$/.test(h)?'db':null;
   return k?{label:SRC[k][0],color:SRC[k][1]}:{label:h||'Link',color:'#3a3340'}}
 function toast(m){T.textContent=m;clearTimeout(tt);tt=setTimeout(()=>T.textContent='',3500)}
-function fail(e){console.error(e);toast(e&&e.code==='invalid_argument'?'Você pode ver este catálogo, mas não alterá-lo.':'Não foi possível salvar: '+((e&&e.message)||'erro desconhecido'))}
-function W(path,fn){const p=(chains[path]||Promise.resolve()).then(fn);chains[path]=p.catch(()=>{});return p.then(()=>true,e=>{fail(e);return false})}
-function local(col,id,data){S[col]=S[col].filter(x=>x.id!==id);if(data)S[col].push({...data,id});render();refreshModal()}
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 function strip(o){const{id,...r}=o;return r}
-function put(col,id,data){if(!db){local(col,id,data);return Promise.resolve(true)}return W(col+'/'+id,()=>db.collection(col).doc(id).set(data))}
-function del(col,id){if(!db){local(col,id,null);return Promise.resolve(true)}return W(col+'/'+id,()=>db.collection(col).doc(id).delete())}
-function newId(col){return db?db.collection(col).doc().id:Math.random().toString(36).slice(2,12)}
+function snapshotData(){return{v:1,app:'Repertório',songs:S.songs,cats:S.cats,events:S.events,deleted:S.deleted,savedAt:Date.now()}}
+function persist(){if(!ls.set('repertorio_dados',JSON.stringify(snapshotData())))toast('Não foi possível salvar neste aparelho (armazenamento cheio ou bloqueado).')}
+function changed(){persist();render();refreshModal();drawPlayer();scheduleSync()}
+function put(col,id,data){const x={...data,id,updated:Date.now()};S[col]=S[col].filter(y=>y.id!==id);S[col].push(x);delete S.deleted[col+'/'+id];changed();return Promise.resolve(true)}
+function del(col,id){S[col]=S[col].filter(y=>y.id!==id);S.deleted[col+'/'+id]=Date.now();changed();return Promise.resolve(true)}
+function newId(col){return rid()}
+function mergeIn(R){if(!R||typeof R!=='object')return false;const dl={...(R.deleted||{})};for(const[k,v]of Object.entries(S.deleted))dl[k]=Math.max(dl[k]||0,v);
+  for(const col of['songs','cats','events']){const m=new Map();for(const x of[...(Array.isArray(R[col])?R[col]:[]),...S[col]]){if(!x||typeof x.id!=='string')continue;const o=m.get(x.id);if(!o||(x.updated||0)>(o.updated||0))m.set(x.id,x)}
+    S[col]=[...m.values()].filter(x=>!((dl[col+'/'+x.id]||0)>=(x.updated||0)&&dl[col+'/'+x.id]))}
+  S.deleted=dl;persist();render();refreshModal();drawPlayer();return true}
 const cats=()=>S.cats.slice().sort((a,b)=>(a.order??99)-(b.order??99)||String(a.name).localeCompare(b.name));
 const catOf=id=>S.cats.find(c=>c.id===id);
 const song=id=>S.songs.find(s=>s.id===id);
@@ -213,10 +226,10 @@ function filtered(){const{cat,q,sort}=S.ui;let l=S.songs.slice();
   else l.sort((a,b)=>String(a.title).localeCompare(b.title));return l}
 
 function row(s,extra='',n='',cls=''){const l=links(s)[0],ns=(s.sheets||[]).length;
-  return `<li class="song${cls}" data-act="open" data-id="${esc(s.id)}">${n}<div class="t"><b>${esc(s.title)}${s.sample?'<span class="tag">sugestão</span>':''}</b><span>${esc(s.artist||'')}</span><div class="chips">${chips(s)}</div></div><span class="key" title="Tom">${esc(s.key||'–')}</span><div class="acts">${l?playBtn(l.url):'<span class="play off">Sem link</span>'}${hasAudio.has(s.id)?`<button class="sh here" data-act="here" data-id="${esc(s.id)}">${PLAY}Tocar aqui</button>`:''}<button class="sh" data-act="sheet" data-id="${esc(s.id)}" ${ns?'':'disabled'}>Partitura${ns>1?' · '+ns:''}</button>${extra}</div></li>`}
+  return `<li class="song${cls}" data-act="open" data-id="${esc(s.id)}">${n}<div class="t"><b>${esc(s.title)}${s.sample?'<span class="tag">sugestão</span>':''}</b><span>${esc(s.artist||'')}</span><div class="chips">${chips(s)}</div></div><span class="key" title="Tom">${esc(s.key||'–')}</span><div class="acts">${l?playBtn(l.url):'<span class="play off">Sem link</span>'}${hasAud(s)?`<button class="sh here" data-act="here" data-id="${esc(s.id)}">${PLAY}Tocar aqui</button>`:''}<button class="sh" data-act="sheet" data-id="${esc(s.id)}" ${ns?'':'disabled'}>Partitura${ns>1?' · '+ns:''}</button>${extra}</div></li>`}
 
 function render(){
-  const loading=!noDb&&!(S.ok.songs&&S.ok.cats)&&!S.songs.length;
+  const loading=false;drawSyncBtn();
   document.getElementById('stat').textContent=loading?'Abrindo seu catálogo…':`${S.songs.length} ${S.songs.length===1?'música':'músicas'} · ${S.cats.length} categorias · ${S.events.length} ${S.events.length===1?'playlist':'playlists'}`;
   document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.ui.view));
   document.getElementById('songTools').hidden=S.ui.view!=='songs';
@@ -226,8 +239,8 @@ function render(){
     sb.innerHTML=`<b>${n?n+' música'+(n===1?' selecionada':'s selecionadas'):'Toque nas músicas para escolher'}</b>${evs.length?`<select class="in" id="selev" aria-label="Playlist">${evs.map(e=>`<option value="${esc(e.id)}" ${e.id===S.selEv?'selected':''}>${esc(e.name)}</option>`).join('')}</select><button class="btn pri" data-act="selAdd" ${n?'':'disabled'}>Adicionar à playlist</button>`:''}<button class="btn${evs.length?'':' pri'}" data-act="selNew" ${n?'':'disabled'}>Nova playlist com estas</button><button class="btn" data-act="selAll">Marcar todas visíveis</button><button class="btn dg" data-act="selDel" ${n?'':'disabled'}>Excluir</button><button class="btn" data-act="selMode">Cancelar</button>`}
   const all=S.songs.length;
   document.getElementById('cats').innerHTML=`<button class="cat" data-act="cat" data-id="all" aria-pressed="${S.ui.cat==='all'}">Todas <small>${all}</small></button>`+cats().map(c=>`<button class="cat" data-act="cat" data-id="${esc(c.id)}" aria-pressed="${S.ui.cat===c.id}" style="--c:${hex(c.color)}"><i></i>${esc(c.name)} <small>${S.songs.filter(s=>(s.cats||[]).includes(c.id)).length}</small></button>`).join('')+`<button class="cat ghost" data-act="cats">Editar categorias</button>`;
-  let note=noDb?'<p class="note">Não é possível salvar nesta visualização; as alterações duram só até você fechar a página.</p>':slow?'<p class="note">Não foi possível acessar seu catálogo salvo agora; o que aparece pode estar desatualizado.</p>':'';
-  if(loading&&!slow){main.innerHTML=note+'<p class="mut">Carregando seu catálogo…</p>';return}
+  let note=driveNote();
+  if(loading){main.innerHTML=note+'<p class="mut">Carregando seu catálogo…</p>';return}
   main.innerHTML=note+(S.ui.view==='songs'?songsView():eventsView());
 }
 function songsView(){
@@ -254,10 +267,11 @@ function drawModal(){if(!modal){M.innerHTML='';return}const t=modal.type;let h='
   else if(t==='cats')h=catsM();
   else if(t==='evedit')h=evEditM();
   else if(t==='picker'){const e=evOf(modal.id);if(!e)return closeM();h=pickerM(e)}
+  else if(t==='drive')h=driveM();
   else if(t==='confirm')h=`<h2 style="margin:0">${esc(modal.t)}</h2><p class="mut">${esc(modal.m)}</p><div class="mf"><button class="btn" data-act="no">Cancelar</button><button class="btn pri" data-act="yes">${esc(modal.y||'Excluir')}</button></div>`;
   M.innerHTML=`<div class="ov"><div class="md${wide?' wide':''}" role="dialog" aria-modal="true">${h}</div></div>`}
 function refreshModal(){if(!modal)return;const t=modal.type;
-  if(t==='song'||t==='viewer')drawModal();
+  if(t==='song')drawModal();else if(t==='viewer'&&!song(modal.id))closeM();
   else if(t==='picker'){const e=evOf(modal.id),p=document.getElementById('pk');if(e&&p)p.innerHTML=pkList(e)}
   else if(t==='cats'){const f=document.activeElement;if(!(f&&f.tagName==='INPUT'&&M.contains(f)))drawModal()}}
 function ask(t,m,fn,back,y){pending={fn,back};openM({type:'confirm',t,m,y})}
@@ -266,7 +280,7 @@ function songM(s){const l=links(s),sh=s.sheets||[];
   return `<div class="mh"><div><h2>${esc(s.title)}</h2><p class="mut">${esc(s.artist||'')}</p></div><button class="x" data-act="close" aria-label="Fechar">✕</button></div><div class="chips">${chips(s)}</div>
   ${s.key||s.bpm?`<dl class="facts">${s.key?`<div><dt>Tom</dt><dd>${esc(s.key)}</dd></div>`:''}${s.bpm?`<div><dt>Andamento</dt><dd>${esc(s.bpm)} bpm</dd></div>`:''}</dl>`:''}
   <h3>Ouvir</h3><div class="plays">${l.map(x=>playBtn(x.url)).join('')||'<p class="mut">Nenhum link para ouvir ainda.</p>'}</div>
-  <h3>Tocar no app, com fade-out</h3>${hasAudio.has(s.id)?`<div class="plays"><button class="play" style="--sc:var(--acc)" data-act="here" data-id="${esc(s.id)}">${PLAY}Tocar aqui</button><label class="sh fileb">Trocar áudio<input type="file" data-aud="${esc(s.id)}" accept="audio/*,video/mp4,video/webm"></label><button class="sh" data-act="audDel" data-id="${esc(s.id)}">Remover áudio</button></div><p class="hint" style="margin-top:8px">${esc(audioNames.get(s.id)||'Áudio')} · salvo neste aparelho${s.fadeAt?' · fade automático em '+esc(s.fadeAt):''}</p>`:`<label class="up">Escolher arquivo de áudio (MP3, M4A, WAV…)<input type="file" data-aud="${esc(s.id)}" accept="audio/*,video/mp4,video/webm"></label><p class="hint">O fade-out funciona com o áudio tocado aqui no app. O arquivo fica salvo neste aparelho. Os links do YouTube e do Spotify abrem fora do app, onde não é possível controlar o volume.</p>`}
+  <h3>Tocar no app, com fade-out</h3>${hasAud(s)?`<div class="plays"><button class="play" style="--sc:var(--acc)" data-act="here" data-id="${esc(s.id)}">${PLAY}Tocar aqui</button><label class="sh fileb">Trocar áudio<input type="file" data-aud="${esc(s.id)}" accept="audio/*,video/mp4,video/webm"></label><button class="sh" data-act="audDel" data-id="${esc(s.id)}">Remover áudio</button></div><p class="hint" style="margin-top:8px">${esc(s.audio?.name||audioNames.get(s.id)||'Áudio')} · ${s.audio?.driveId?'no Google Drive':hasAudio.has(s.id)?(driveOn()?'enviando ao Google Drive…':'salvo neste aparelho'):'no Google Drive'}${s.fadeAt?' · fade automático em '+esc(s.fadeAt):''}</p>`:`<label class="up">Escolher arquivo de áudio (MP3, M4A, WAV…)<input type="file" data-aud="${esc(s.id)}" accept="audio/*,video/mp4,video/webm"></label><p class="hint">O fade-out funciona com o áudio tocado aqui no app. O arquivo fica salvo neste aparelho e, com o Google Drive conectado, também na sua pasta Repertório. Os links do YouTube e do Spotify abrem fora do app, onde não é possível controlar o volume.</p>`}
   <h3>Partituras</h3>${sh.length?`<div class="plays">${sh.map((x,i)=>`<button class="sh" data-act="sheet" data-id="${esc(s.id)}" data-i="${i}">${esc(x.name)}</button>`).join('')}</div>`:'<p class="mut">Nenhuma partitura anexada.</p>'}
   ${s.notes?`<h3>Observações</h3><p class="notes">${esc(s.notes)}</p>`:''}
   ${S.events.length?`<h3>Adicionar a uma playlist</h3><div class="lrow"><select class="in" id="evsel" aria-label="Playlist">${S.events.slice().sort((a,b)=>String(a.date||'9999').localeCompare(b.date||'9999')).map(e=>`<option value="${esc(e.id)}">${esc(e.name)}${(e.songIds||[]).includes(s.id)?' (já incluída)':''}</option>`).join('')}</select><button class="mini" data-act="addToEv" data-id="${esc(s.id)}">Adicionar</button></div>`:''}
@@ -274,10 +288,9 @@ function songM(s){const l=links(s),sh=s.sheets||[];
 
 function viewerM(s){const sh=s.sheets,i=Math.min(modal.i||0,sh.length-1),x=sh[i];let body,open='';
   if(x.kind==='link'){body=okUrl(x.url)?`<div class="vlink"><p>Esta partitura está guardada em outro site.</p><a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(x.url)}" target="_blank" rel="noopener">Abrir partitura</a><p>${esc(x.url)}</p></div>`:'<div class="vlink">Link inválido</div>'}
-  else{const u='/_blob/'+encodeURIComponent(x.id);open=`<a class="sh" style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" href="${u}" target="_blank" rel="noopener">Abrir em nova aba</a>`;
-    body=String(x.type).startsWith('image/')?`<img src="${u}" alt="${esc(x.name)}">`:`<iframe src="${u}" title="${esc(x.name)}"></iframe>`}
+  else{open=`<a class="sh" id="vopen" hidden style="display:inline-flex;align-items:center;text-decoration:none;color:inherit" target="_blank" rel="noopener">Abrir em nova aba</a>`;body='<div class="vlink" id="vload">Carregando partitura…</div>';queueMicrotask(()=>fillViewer(s,x))}
   const q=modal.q,qi=q?q.indexOf(s.id):-1,nav=q?`<div class="vnav"><button class="sh" data-act="vsong" data-d="-1" ${qi>0?'':'disabled'}>‹ Anterior</button><span>${qi+1} de ${q.length}</span><button class="sh" data-act="vsong" data-d="1" ${qi<q.length-1?'':'disabled'}>Próxima música ›</button></div>`:'';
-  return `<div class="vh"><h2>${q?(qi+1)+'. ':''}${esc(s.title)}</h2>${nav}${open}<button class="x" data-act="close" aria-label="Fechar">✕</button></div>${sh.length>1?`<div class="vt">${sh.map((y,j)=>`<button class="sh" data-act="vtab" data-i="${j}" aria-pressed="${j===i}">${esc(y.name)}</button>`).join('')}</div>`:'<div style="height:10px"></div>'}<div class="vb">${body}</div>`}
+  return `<div class="vh"><h2>${q?(qi+1)+'. ':''}${esc(s.title)}</h2>${nav}${open}<button class="x" data-act="close" aria-label="Fechar">✕</button></div>${sh.length>1?`<div class="vt">${sh.map((y,j)=>`<button class="sh" data-act="vtab" data-i="${j}" aria-pressed="${j===i}">${esc(y.name)}</button>`).join('')}</div>`:'<div style="height:10px"></div>'}<div class="vb" id="vb">${body}</div>`}
 
 function openEditor(id){const s=id&&song(id);
   draft={id:s?s.id:null,title:s?.title||'',artist:s?.artist||'',key:s?.key||'',bpm:String(s?.bpm??''),notes:s?.notes||'',fade:String(s?.fade??''),fadeAt:s?.fadeAt||'',cats:(s?.cats||(S.ui.cat!=='all'?[S.ui.cat]:[])).slice(),links:(s?.links||[]).map(l=>({url:l.url})),sheets:(s?.sheets||[]).map(x=>({...x})),created:s?.created||0,sample:!!s?.sample,newUploads:[],removed:[]};
@@ -293,25 +306,25 @@ function editorM(){const d=draft;
   ${d.links.map((l,i)=>{const n=srcInfo(norm(l.url));return `<div class="lrow"><span class="src" style="--sc:${n.color}">${esc(l.url?n.label:'Link')}</span><input class="in" data-l="${i}" placeholder="https://…" value="${esc(l.url)}" aria-label="Link ${i+1}" autocomplete="off"><button class="mini" data-act="rmLink" data-i="${i}" aria-label="Remover link">✕</button></div>${isSearch(norm(l.url))?'<p class="hint" style="margin:-2px 0 10px">Este link abre uma busca com várias versões. Abra, escolha o vídeo ou faixa certa, copie o endereço e cole aqui no lugar.</p>':''}`}).join('')}
   <button class="mini" data-act="addLink">+ Outro link</button>
   <label>Partituras</label>${d.sheets.length?`<ul class="shl">${d.sheets.map((s,i)=>`<li><span>${esc(s.name)}</span><small>${s.uploading?'Enviando…':s.kind==='link'?'Link':String(s.type).startsWith('image/')?'Imagem':'PDF'}</small><button class="mini" data-act="rmSheet" data-i="${i}" ${s.uploading?'disabled':''}>Remover</button></li>`).join('')}</ul>`:''}
-  ${assets?`<label class="up">Envie o PDF ou fotos da partitura<input type="file" id="f-up" multiple accept="application/pdf,image/*"></label>`:''}
-  <div class="lrow"><input class="in" id="f-shurl" placeholder="${assets?'…ou cole':'Cole'} o link da partitura (Drive, MuseScore…)" aria-label="Link da partitura" autocomplete="off"><button class="mini" data-act="addSheetLink">Adicionar</button></div>
+  <label class="up">Envie o PDF ou fotos da partitura<input type="file" id="f-up" multiple accept="application/pdf,image/*"></label>
+  <div class="lrow"><input class="in" id="f-shurl" placeholder="…ou cole o link da partitura (Drive, MuseScore…)" aria-label="Link da partitura" autocomplete="off"><button class="mini" data-act="addSheetLink">Adicionar</button></div>
   <label for="f-notes">Observações</label><textarea class="in" id="f-notes" data-f="notes" rows="3" placeholder="Introdução, deixas, capotraste, quem canta…">${esc(d.notes)}</textarea>
   <div class="mf"><button class="btn" data-act="cancel">Cancelar</button><button class="btn pri" data-act="save">Salvar música</button></div>`}
-async function upload(files){for(const f of files){const tmp={kind:'asset',name:f.name,type:f.type,uploading:true};draft.sheets.push(tmp);drawModal();
-  try{const r=await assets.upload(f);tmp.id=r.id;tmp.type=r.contentType||f.type;delete tmp.uploading;if(draft)draft.newUploads.push(r.id);else assets.delete(r.id).catch(()=>{})}
-  catch(e){if(draft)draft.sheets=draft.sheets.filter(x=>x!==tmp);toast((e&&e.message)||'Falha no envio')}
+async function upload(files){for(const f of files){const id='f-'+rid(),tmp={kind:'file',id,name:f.name,type:f.type||(/\.pdf$/i.test(f.name)?'application/pdf':''),uploading:true};draft.sheets.push(tmp);drawModal();
+  try{await blobPut(id,f);delete tmp.uploading;if(draft)draft.newUploads.push(id);else blobDel(id)}
+  catch(e){if(draft)draft.sheets=draft.sheets.filter(x=>x!==tmp);toast('Não foi possível guardar o arquivo neste aparelho')}
   if(modal?.type==='editor')drawModal()}}
 async function saveSong(){const d=draft,title=d.title.trim();
   if(!title){toast('Dê um título à música');M.querySelector('#f-title')?.focus();return}
   if(d.sheets.some(s=>s.uploading)){toast('Aguarde o envio terminar');return}
   const doc={title,artist:d.artist.trim(),key:d.key.trim(),bpm:d.bpm.trim(),notes:d.notes,fade:(d.fade||'').trim(),fadeAt:(d.fadeAt||'').trim(),cats:d.cats.filter(catOf),
     links:d.links.map(l=>({url:norm(l.url)})).filter(l=>okUrl(l.url)),
-    sheets:d.sheets.map(s=>s.kind==='link'?{kind:'link',url:s.url,name:s.name}:{kind:'asset',id:s.id,name:s.name,type:s.type||''}),
+    sheets:d.sheets.map(s=>s.kind==='link'?{kind:'link',url:s.url,name:s.name}:{kind:'file',id:s.id,name:s.name,type:s.type||'',driveId:s.driveId||null}),audio:song(d.id||'')?.audio||null,
     created:d.created||Date.now(),updated:Date.now()};
   const id=d.id||newId('songs');if(!await put('songs',id,doc))return;
-  d.removed.forEach(r=>r.kind==='asset'&&assets?.delete(r.id).catch(()=>{}));
+  d.removed.forEach(r=>{if(r.kind==='file'){blobDel(r.id);queueDriveDel(r.driveId)}});
   closeM();toast('Música salva')}
-function cancelEditor(){if(draft&&assets){const keep=new Set(draft.sheets.map(s=>s.id));draft.newUploads.forEach(id=>keep.has(id)&&assets.delete(id).catch(()=>{}))}closeM()}
+function cancelEditor(){if(draft)draft.newUploads.forEach(id=>blobDel(id));closeM()}
 
 function catsM(){const cs=cats();
   return `<div class="mh"><h2>Categorias</h2><button class="x" data-act="close" aria-label="Fechar">✕</button></div><p class="hint">Digite para renomear. Toque no círculo para trocar a cor. Excluir uma categoria não apaga as músicas.</p>
@@ -353,7 +366,7 @@ document.addEventListener('click',e=>{
       if(!add.length){toast('Essas músicas já estão em '+ev.name);break}
       saveEv({...ev,songIds:[...(ev.songIds||[]),...add]}).then(ok=>{if(!ok)return;toast(add.length+(add.length===1?' música adicionada a ':' músicas adicionadas a ')+ev.name);S.selMode=false;S.sel.clear();S.ui.view='events';S.ui.ev=ev.id;render();scrollTo(0,0)});break}
     case 'selDel':{const ids=[...S.sel];ask(`Excluir ${ids.length===1?'1 música':ids.length+' músicas'}?`,'Elas saem do catálogo e de todas as playlists. As partituras enviadas também são apagadas.',async()=>{
-      for(const id of ids){const s=song(id);if(!s)continue;if(await del('songs',id)){(s.sheets||[]).forEach(x=>x.kind==='asset'&&assets?.delete(x.id).catch(()=>{}));audioDel(id)}}
+      for(const id of ids){const s=song(id);if(!s)continue;if(await del('songs',id))removeSongFiles(s)}
       S.events.filter(ev=>(ev.songIds||[]).some(x=>ids.includes(x))).forEach(ev=>saveEv({...ev,songIds:ev.songIds.filter(x=>!ids.includes(x))}));
       S.sel.clear();S.selMode=false;render();toast(ids.length===1?'Música excluída':ids.length+' músicas excluídas')});break}
     case 'selNew':openM({type:'evedit',d:{id:null,name:'',date:'',cat:S.ui.cat!=='all'?S.ui.cat:'',notes:'',songIds:[...S.sel]}});M.querySelector('#e-name')?.focus();break;
@@ -370,18 +383,25 @@ document.addEventListener('click',e=>{
     case 'save':saveSong();break;
     case 'addLink':draft.links.push({url:''});drawModal();M.querySelector(`[data-l="${draft.links.length-1}"]`)?.focus();break;
     case 'rmLink':draft.links.splice(+b.dataset.i,1);if(!draft.links.length)draft.links.push({url:''});drawModal();break;
-    case 'rmSheet':{const[s]=draft.sheets.splice(+b.dataset.i,1);if(s.kind==='asset'&&draft.newUploads.includes(s.id))assets?.delete(s.id).catch(()=>{});else draft.removed.push(s);drawModal();break}
+    case 'rmSheet':{const[s]=draft.sheets.splice(+b.dataset.i,1);if(s.kind==='file'&&draft.newUploads.includes(s.id))blobDel(s.id);else draft.removed.push(s);drawModal();break}
     case 'addSheetLink':{const i=document.getElementById('f-shurl'),u=norm(i.value);if(!okUrl(u)){toast('Cole um link completo');return}
       draft.sheets.push({kind:'link',url:u,name:'Partitura ('+srcInfo(u).label+')'});drawModal();break}
     case 'delSong':{const s=song(id);if(!s)return;ask(`Excluir “${s.title}”?`,'Ela sai de todas as playlists, e as partituras enviadas também são apagadas.',async()=>{
-      if(!await del('songs',id))return;audioDel(id);(s.sheets||[]).forEach(x=>x.kind==='asset'&&assets?.delete(x.id).catch(()=>{}));
+      if(!await del('songs',id))return;removeSongFiles(s);
       S.events.filter(ev=>(ev.songIds||[]).includes(id)).forEach(ev=>saveEv({...ev,songIds:ev.songIds.filter(x=>x!==id)}))});break}
     case 'addToEv':addTo(document.getElementById('evsel').value,id);break;
     case 'yes':{const p=pending;pending=null;if(p?.back)openM({type:p.back});else closeM();p?.fn();break}
     case 'no':{const p=pending;pending=null;if(p?.back)openM({type:p.back});else closeM();break}
     case 'here':{if(modal?.type==='song')closeM();const ev=S.ui.view==='events'&&S.ui.ev&&evOf(S.ui.ev);playSong(id,ev?(ev.songIds||[]).filter(song):[]);break}
-    case 'audDel':{const s=song(id);ask(`Remover o áudio de “${s?s.title:''}”?`,'O arquivo é apagado só deste aparelho. A música continua no catálogo.',async()=>{if(P.song===id)closePlayer();await audioDel(id);render()},null,'Remover');break}
+    case 'audDel':{const s=song(id);ask(`Remover o áudio de “${s?s.title:''}”?`,'O arquivo é apagado deste aparelho e do Google Drive. A música continua no catálogo.',async()=>{if(P.song===id)closePlayer();await audioDel(id);render()},null,'Remover');break}
     case 'cats':openM({type:'cats'});break;
+    case 'drive':openM({type:'drive'});break;
+    case 'gConnect':connect();break;
+    case 'gSync':sync(true);break;
+    case 'gOff':disconnect();break;
+    case 'gSaveId':{const v=(document.getElementById('gcid')?.value||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast('Cole o ID completo, terminando em .apps.googleusercontent.com');break}ls.set('repertorio_gclient',v);loadGIS();drawModal();toast('ID salvo. Agora toque em Conectar.');break}
+    case 'gClearId':ls.del('repertorio_gclient');drawModal();break;
+    case 'backup':downloadBackup();break;
     case 'catAdd':addCat();break;
     case 'catColor':{const c=catOf(id);if(!c)return;const i=PAL.indexOf(c.color);saveCat({...c,color:PAL[(i+1)%PAL.length]});break}
     case 'catMv':{const cs=cats(),i=cs.findIndex(c=>c.id===id),j=i+ +b.dataset.d;if(i<0||j<0||j>=cs.length)return;[cs[i],cs[j]]=[cs[j],cs[i]];
@@ -409,8 +429,9 @@ M.addEventListener('input',e=>{const t=e.target;
   else if(t.id==='pkq'){modal.q=t.value;const ev=evOf(modal.id);if(ev)document.getElementById('pk').innerHTML=pkList(ev)}});
 M.addEventListener('change',e=>{const t=e.target;
   if(t.dataset.cat&&draft){const c=t.dataset.cat;draft.cats=t.checked?[...new Set([...draft.cats,c])]:draft.cats.filter(x=>x!==c)}
-  else if(t.dataset.aud&&t.files.length){const id=t.dataset.aud,f=t.files[0];audioPut(id,f).then(()=>{drawModal();render();toast('Áudio guardado neste aparelho')})}
+  else if(t.dataset.aud&&t.files.length){const id=t.dataset.aud,f=t.files[0];audioPut(id,f).then(()=>{drawModal();render();toast(driveOn()?'Áudio guardado; enviando ao Google Drive':'Áudio guardado neste aparelho')})}
   else if(t.id==='f-up'&&t.files.length){upload([...t.files])}
+  else if(t.id==='bkin'&&t.files.length){importBackup(t.files[0])}
   else if(t.dataset.rn){const c=catOf(t.dataset.rn),n=t.value.trim();if(c&&n&&n!==c.name)saveCat({...c,name:n})}});
 document.addEventListener('change',e=>{if(e.target.id==='selev')S.selEv=e.target.value});
 M.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='newcat'){e.preventDefault();addCat()}
@@ -420,16 +441,107 @@ document.addEventListener('keydown',e=>{const tg=e.target.tagName;if(!modal&&P.s
   if(e.key==='Escape'&&modal){if(modal.type==='editor')cancelEditor();else if(modal.type==='confirm')M.querySelector('[data-act=no]').click();else closeM()}});
 document.getElementById('q').addEventListener('input',e=>{S.ui.q=e.target.value;render()});
 document.getElementById('sort').addEventListener('change',e=>{S.ui.sort=e.target.value;render()});
-addEventListener('claude:export',e=>e.detail.setRows('#list',filtered().map(s=>({Título:s.title,Artista:s.artist||'',Tom:s.key||'',Andamento:s.bpm||'',Categorias:(s.cats||[]).map(catOf).filter(Boolean).map(c=>c.name).join(', '),Links:links(s).map(l=>l.url).join(' '),Partituras:(s.sheets||[]).map(x=>x.name).join(', '),Observações:s.notes||''}))));
+void('claude:export',e=>e.detail.setRows('#list',filtered().map(s=>({Título:s.title,Artista:s.artist||'',Tom:s.key||'',Andamento:s.bpm||'',Categorias:(s.cats||[]).map(catOf).filter(Boolean).map(c=>c.name).join(', '),Links:links(s).map(l=>l.url).join(' '),Partituras:(s.sheets||[]).map(x=>x.name).join(', '),Observações:s.notes||''}))));
 
 /* ---------- audio on this device + player ---------- */
-let idb=null;const hasAudio=new Set(),audioNames=new Map(),memAudio=new Map();
-function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('repertorio',1);q.onupgradeneeded=()=>q.result.createObjectStore('audio');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
-function idbDo(mode,fn){return new Promise((res,rej)=>{if(!idb)return res(null);try{const tx=idb.transaction('audio',mode),q=fn(tx.objectStore('audio'));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)}catch(e){rej(e)}})}
-async function audioGet(id){if(memAudio.has(id))return memAudio.get(id);try{return await idbDo('readonly',s=>s.get(id))}catch(e){return null}}
-async function audioPut(id,f){const v={blob:f,name:f.name,type:f.type};memAudio.set(id,v);hasAudio.add(id);audioNames.set(id,f.name);
-  try{if(!idb)throw 0;await idbDo('readwrite',s=>s.put(v,id))}catch(e){toast('Não deu para guardar o áudio neste aparelho; ele fica disponível só até fechar a página.')}}
-async function audioDel(id){memAudio.delete(id);hasAudio.delete(id);audioNames.delete(id);try{await idbDo('readwrite',s=>s.delete(id))}catch(e){}}
+let idb=null;const hasAudio=new Set(),audioNames=new Map(),memAudio=new Map(),memBlob=new Map();
+function idbOpen(){return new Promise(r=>{try{const q=indexedDB.open('repertorio',2);q.onupgradeneeded=()=>{const d=q.result;if(!d.objectStoreNames.contains('audio'))d.createObjectStore('audio');if(!d.objectStoreNames.contains('files'))d.createObjectStore('files')};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
+function idbDo(mode,fn,store='audio'){return new Promise((res,rej)=>{if(!idb)return res(null);try{const tx=idb.transaction(store,mode),q=fn(tx.objectStore(store));tx.oncomplete=()=>res(q&&q.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)}catch(e){rej(e)}})}
+async function blobGet(id){if(memBlob.has(id))return memBlob.get(id);try{return await idbDo('readonly',s=>s.get(id),'files')||null}catch(e){return null}}
+async function blobPut(id,b){memBlob.set(id,b);try{await idbDo('readwrite',s=>s.put(b,id),'files')}catch(e){}}
+async function blobDel(id){memBlob.delete(id);try{await idbDo('readwrite',s=>s.delete(id),'files')}catch(e){}}
+const hasAud=s=>!!s&&(hasAudio.has(s.id)||!!s.audio?.driveId);
+async function audioLocal(id){if(memAudio.has(id))return memAudio.get(id);try{return await idbDo('readonly',s=>s.get(id))}catch(e){return null}}
+async function audioGet(id){let v=await audioLocal(id);if(v)return v;const s=song(id);if(!s?.audio?.driveId)return null;
+  if(!tokenOk()){toast('Conecte o Google Drive para baixar o áudio desta música');return null}
+  toast('Baixando o áudio do Google Drive…');try{const b=await driveDownload(s.audio.driveId);v={blob:b,name:s.audio.name||'Áudio',type:b.type};await audioStore(id,v);return v}catch(e){toast('Não foi possível baixar o áudio: '+e.message);return null}}
+async function audioStore(id,v){memAudio.set(id,v);hasAudio.add(id);audioNames.set(id,v.name);try{if(!idb)throw 0;await idbDo('readwrite',s=>s.put(v,id))}catch(e){}}
+async function audioPut(id,f){const s=song(id);if(s?.audio?.driveId)queueDriveDel(s.audio.driveId);await audioStore(id,{blob:f,name:f.name,type:f.type});
+  if(s)put('songs',id,{...strip(s),audio:{name:f.name,type:f.type||'',driveId:null}})}
+async function audioDel(id){memAudio.delete(id);hasAudio.delete(id);audioNames.delete(id);try{await idbDo('readwrite',s=>s.delete(id))}catch(e){}
+  const s=song(id);if(s?.audio){queueDriveDel(s.audio.driveId);put('songs',id,{...strip(s),audio:null})}}
+function removeSongFiles(s){(s.sheets||[]).forEach(x=>{if(x.kind==='file'){blobDel(x.id);queueDriveDel(x.driveId)}});
+  memAudio.delete(s.id);hasAudio.delete(s.id);idbDo('readwrite',st=>st.delete(s.id)).catch(()=>{});queueDriveDel(s.audio?.driveId)}
+
+/* ---------- sheet viewer (PDF page by page) ---------- */
+let pdfLib=null,vUrl=null;
+function loadScript(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=()=>rej(new Error('não carregou '+src));document.head.append(e)})}
+async function getPdf(){if(pdfLib)return pdfLib;await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';return pdfLib}
+async function sheetBlob(x){let b=await blobGet(x.id);if(b)return b;if(!x.driveId)throw new Error('Este arquivo não está neste aparelho. Abra o app no aparelho onde ele foi enviado e conecte o Google Drive para sincronizar.');
+  if(!tokenOk())throw new Error('Conecte o Google Drive para baixar esta partitura.');b=await driveDownload(x.driveId);await blobPut(x.id,b);return b}
+async function fillViewer(s,x){const key=modal&&modal.id+'|'+modal.i;const vb=document.getElementById('vb');if(!vb)return;
+  try{const b=await sheetBlob(x);if(!modal||modal.type!=='viewer'||modal.id+'|'+modal.i!==key)return;
+    if(vUrl)URL.revokeObjectURL(vUrl);vUrl=URL.createObjectURL(b);const o=document.getElementById('vopen');if(o){o.href=vUrl;o.hidden=false}
+    const isImg=String(x.type||b.type).startsWith('image/');
+    if(isImg){vb.innerHTML='';const im=new Image();im.src=vUrl;im.alt=x.name;vb.append(im);return}
+    let lib=null;try{lib=await getPdf()}catch(e){}
+    if(!lib){vb.innerHTML='';const f=document.createElement('iframe');f.src=vUrl;f.title=x.name;vb.append(f);return}
+    const pdf=await lib.getDocument({data:await b.arrayBuffer()}).promise;
+    const w=document.createElement('div');w.className='pdfw';vb.innerHTML='';vb.append(w);
+    const W0=Math.max(320,vb.clientWidth-16),dpr=Math.min(2,window.devicePixelRatio||1);
+    for(let n=1;n<=pdf.numPages;n++){if(!modal||modal.type!=='viewer'||modal.id+'|'+modal.i!==key)return;const pg=await pdf.getPage(n),v0=pg.getViewport({scale:1}),sc=W0/v0.width*dpr,vp=pg.getViewport({scale:sc});
+      const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;w.append(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}}
+  catch(e){const l=document.getElementById('vload')||vb;l.className='vlink';l.textContent=e.message||'Não foi possível abrir a partitura.'}}
+
+/* ---------- Google Drive sync ---------- */
+const DRIVE='https://www.googleapis.com/drive/v3',UPL='https://www.googleapis.com/upload/drive/v3';
+let gToken=null,gExp=0,gClient=null,gisP=null,syncing=false,syncAgain=false,syncTimer=0,syncErr='',fcache={};
+const clientId=()=>(GOOGLE_CLIENT_ID||ls.get('repertorio_gclient')||'').trim();
+const tokenOk=()=>!!gToken&&Date.now()<gExp;
+const driveOn=()=>tokenOk();
+function loadGIS(){if(!clientId())return Promise.resolve(false);if(!gisP)gisP=loadScript('https://accounts.google.com/gsi/client').then(()=>true,e=>{gisP=null;return false});return gisP}
+function connect(){if(!clientId()){openM({type:'drive'});return}
+  if(!window.google?.accounts?.oauth2){toast('Carregando o Google… toque de novo em Conectar em instantes.');loadGIS();return}
+  if(!gClient||gClient._cid!==clientId()){gClient=google.accounts.oauth2.initTokenClient({client_id:clientId(),scope:'https://www.googleapis.com/auth/drive.file',
+    callback:r=>{if(r.error){syncErr=r.error;render();if(modal?.type==='drive')drawModal();return}gToken=r.access_token;gExp=Date.now()+((+r.expires_in||3600)-60)*1000;ls.set('repertorio_gconnected','1');syncErr='';render();if(modal?.type==='drive')drawModal();sync()},
+    error_callback:e=>{syncErr=e?.type==='popup_closed'?'':'Não foi possível abrir o login do Google ('+(e?.type||'erro')+').';render();if(modal?.type==='drive')drawModal()}});gClient._cid=clientId()}
+  gClient.requestAccessToken({prompt:ls.get('repertorio_gconnected')?'':'consent'})}
+function disconnect(){if(gToken&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(gToken,()=>{});gToken=null;gExp=0;ls.del('repertorio_gconnected');fcache={};render();if(modal?.type==='drive')drawModal();toast('Google Drive desconectado. Seus dados continuam neste aparelho.')}
+async function g(url,opt={}){const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+gToken}});
+  if(r.status===401){gToken=null;gExp=0;render();throw new Error('auth')}if(!r.ok&&r.status!==404)throw new Error('Google Drive respondeu '+r.status);return r}
+const qs=s=>s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+async function findOne(name,parent,folder){const q=`name='${qs(name)}' and trashed=false`+(folder?" and mimeType='application/vnd.google-apps.folder'":'')+(parent?` and '${parent}' in parents`:'');
+  const j=await(await g(DRIVE+'/files?spaces=drive&fields=files(id)&q='+encodeURIComponent(q))).json();return j.files?.[0]?.id||null}
+async function folder(name,parent){const k=(parent||'')+'/'+name;if(fcache[k])return fcache[k];let id=await findOne(name,parent,true);
+  if(!id){const j=await(await g(DRIVE+'/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',parents:parent?[parent]:undefined})})).json();id=j.id}
+  return fcache[k]=id}
+async function createFile(blob,name,parent){const r=await g(UPL+'/files?uploadType=resumable&fields=id',{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':blob.type||'application/octet-stream'},body:JSON.stringify({name,parents:[parent]})});
+  const loc=r.headers.get('Location');if(!loc)throw new Error('envio não iniciado');const r2=await fetch(loc,{method:'PUT',body:blob});if(!r2.ok)throw new Error('envio falhou ('+r2.status+')');return(await r2.json()).id}
+async function driveDownload(id){const r=await g(DRIVE+'/files/'+encodeURIComponent(id)+'?alt=media');if(r.status===404)throw new Error('arquivo não encontrado no Google Drive');return await r.blob()}
+function queueDriveDel(id){if(!id)return;let q=[];try{q=JSON.parse(ls.get('repertorio_drivedel')||'[]')}catch(e){}q.push(id);ls.set('repertorio_drivedel',JSON.stringify(q));scheduleSync()}
+function scheduleSync(){if(!tokenOk())return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>sync(),1500)}
+async function sync(manual){if(!tokenOk()){if(manual)connect();render();return}
+  if(syncing){syncAgain=true;return}syncing=true;syncErr='';render();if(modal?.type==='drive')drawModal();
+  try{const root=await folder('Repertório');let fid=await findOne('repertorio-dados.json',root);
+    if(fid){const r=await g(DRIVE+'/files/'+fid+'?alt=media');if(r.ok){const R=await r.json().catch(()=>null);if(R)mergeIn(R)}}
+    const body=new Blob([JSON.stringify(snapshotData())],{type:'application/json'});
+    if(fid)await g(UPL+'/files/'+fid+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});else await createFile(body,'repertorio-dados.json',root);
+    await syncFiles(root);ls.set('repertorio_lastsync',String(Date.now()));if(manual)toast('Sincronizado com o Google Drive')}
+  catch(e){console.error(e);syncErr=e.message==='auth'?'A conexão com o Google expirou. Toque em Reconectar.':(e.message||'erro');fcache={}}
+  syncing=false;render();if(modal?.type==='drive')drawModal();if(syncAgain){syncAgain=false;sync()}}
+async function syncFiles(root){let q=[];try{q=JSON.parse(ls.get('repertorio_drivedel')||'[]')}catch(e){}
+  for(const id of q.slice()){await g(DRIVE+'/files/'+encodeURIComponent(id),{method:'DELETE'}).catch(()=>{});q=q.filter(x=>x!==id);ls.set('repertorio_drivedel',JSON.stringify(q))}
+  let parts=null,auds=null;
+  for(const s0 of S.songs.slice()){let s=s0,dirty=false,sheets=(s.sheets||[]).map(x=>({...x}));
+    for(const x of sheets){if(x.kind!=='file'||x.driveId)continue;const b=await blobGet(x.id);if(!b)continue;parts=parts||await folder('Partituras',root);x.driveId=await createFile(b,x.name||'partitura',parts);dirty=true}
+    let audio=s.audio?{...s.audio}:null;
+    if(audio&&!audio.driveId){const v=await audioLocal(s.id);if(v){auds=auds||await folder('Áudios',root);audio.driveId=await createFile(v.blob,audio.name||v.name||'audio',auds);dirty=true}}
+    if(dirty){const cur=song(s.id);if(cur)put('songs',s.id,{...strip(cur),sheets:(cur.sheets||[]).map(y=>{const z=sheets.find(k=>k.id===y.id);return z&&z.driveId&&!y.driveId?{...y,driveId:z.driveId}:y}),audio:cur.audio&&audio&&!cur.audio.driveId&&cur.audio.name===audio.name?audio:cur.audio})}}}
+function drawSyncBtn(){const b=document.getElementById('syncb');if(!b)return;b.textContent=syncing?'Sincronizando…':tokenOk()?(syncErr?'Drive: erro':'Drive conectado'):ls.get('repertorio_gconnected')?'Reconectar Drive':'Google Drive'}
+function driveNote(){if(ls.get('repertorio_gconnected')&&!tokenOk())return '<p class="note">Toque para sincronizar com o Google Drive.<button class="btn pri" data-act="gConnect">Reconectar</button></p>';
+  if(syncErr&&tokenOk())return `<p class="note">Problema na sincronização: ${esc(syncErr)}<button class="btn" data-act="gSync">Tentar de novo</button></p>`;return ''}
+function driveM(){const id=clientId(),last=+ls.get('repertorio_lastsync')||0;
+  return `<div class="mh"><h2>Google Drive</h2><button class="x" data-act="close" aria-label="Fechar">✕</button></div><div class="drv">
+  <p class="hint">Seu catálogo, playlists, partituras e áudios ficam salvos neste aparelho e, com o Google Drive conectado, também na pasta <b>Repertório</b> do seu Drive. Assim tudo aparece no celular, tablet e computador.</p>
+  ${!id?`<label for="gcid">ID do cliente OAuth do Google</label><input class="in" id="gcid" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off"><p class="hint" style="margin-top:6px">Criado uma vez no Google Cloud Console (veja o passo a passo enviado no chat).</p><div class="mf" style="margin-top:12px"><button class="btn pri" data-act="gSaveId">Salvar ID</button></div>`:
+  `<p>Status: ${tokenOk()?'<span class="ok">conectado</span>':'<span class="bad">desconectado</span>'}${syncing?' · sincronizando…':''}</p>${last?`<p class="mut">Última sincronização: ${esc(new Date(last).toLocaleString('pt-BR'))}</p>`:''}${syncErr?`<p class="bad">${esc(syncErr)}</p>`:''}
+  <div class="plays" style="margin-top:12px">${tokenOk()?`<button class="btn pri" data-act="gSync">Sincronizar agora</button><button class="btn" data-act="gOff">Desconectar</button>`:`<button class="btn pri" data-act="gConnect">${ls.get('repertorio_gconnected')?'Reconectar':'Conectar Google Drive'}</button>`}</div>
+  ${GOOGLE_CLIENT_ID?'':`<p class="hint" style="margin-top:12px">ID do cliente: ${esc(id.slice(0,18))}… <button class="mini" data-act="gClearId">Trocar</button></p>`}`}
+  <h3>Backup em arquivo</h3><p class="hint">Baixe uma cópia do catálogo e das playlists (sem os PDFs e áudios) ou importe um backup. A importação junta os dados, não apaga nada.</p>
+  <div class="plays"><button class="btn" data-act="backup">Baixar backup</button><label class="btn fileb" style="display:inline-flex;align-items:center;position:relative">Importar backup<input type="file" id="bkin" accept="application/json,.json"></label></div></div>`}
+function downloadBackup(){const b=new Blob([JSON.stringify(snapshotData(),null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');const d=new Date();
+  a.href=u;a.download=`repertorio-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+async function importBackup(f){try{const R=JSON.parse(await f.text());if(!mergeIn(R)||!Array.isArray(R.songs))throw 0;scheduleSync();toast('Backup importado')}catch(e){toast('Este arquivo não é um backup do Repertório')}}
 
 const PAUSE='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1h2v8H2zM6 1h2v8H6z"/></svg>',PLAYB='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 1l6.5 4-6.5 4z"/></svg>';
 const P={el:new Audio(),ctx:null,gain:null,song:null,queue:[],fading:false,fadeLen:6,fadeAt:0,url:null,t0:0,timer:0,raf:0,seeking:false};
@@ -454,7 +566,7 @@ function startFade(){const d=Math.max(1,P.fadeLen);P.fading=true;P.t0=performanc
 function endFade(){P.fading=false;cancelAnimationFrame(P.raf);P.el.pause();try{P.el.currentTime=0}catch(e){}setGain(1);$('pl-fp').style.width='0';drawPlayer();toast('Música finalizada com fade-out')}
 function stopFade(silent){if(!P.fading)return;P.fading=false;clearTimeout(P.timer);cancelAnimationFrame(P.raf);$('pl-fp').style.width='0';
   if(P.gain&&!silent){const g=P.gain.gain,t=P.ctx.currentTime;const v=g.value;g.cancelScheduledValues(t);g.setValueAtTime(v,t);g.linearRampToValueAtTime(1,t+.5)}else setGain(1);drawPlayer()}
-function nextId(){const i=P.queue.indexOf(P.song);return i<0?null:P.queue.slice(i+1).find(x=>hasAudio.has(x))||null}
+function nextId(){const i=P.queue.indexOf(P.song);return i<0?null:P.queue.slice(i+1).find(x=>hasAud(song(x)))||null}
 function closePlayer(){stopFade(true);P.el.pause();P.song=null;P.el.removeAttribute('src');if(P.url){URL.revokeObjectURL(P.url);P.url=null}drawPlayer()}
 function drawPlayer(){const on=!!P.song;$('pl').hidden=!on;document.body.classList.toggle('playing',on);if(!on)return;
   const s=song(P.song);$('pl-t').textContent=s?s.title+(s.artist?' — '+s.artist:''):'';
@@ -473,24 +585,15 @@ $('pl-x').addEventListener('click',closePlayer);
 $('pl-s').addEventListener('input',()=>{P.seeking=true});
 $('pl-s').addEventListener('change',e=>{const d=P.el.duration;if(d)P.el.currentTime=e.target.value/1000*d;P.seeking=false});
 
-/* ---------- data ---------- */
-function sub(col){const t=setTimeout(()=>{if(!S.ok[col]){slow=true;render()}},10000);
-  db.collection(col).onSnapshot(s=>{S[col]=s.docs.map(d=>({...d.data(),id:d.id}));if(!s.metadata.fromCache){S.ok[col]=1;clearTimeout(t);slow=false}render();refreshModal();drawPlayer()},
-    err=>{clearTimeout(t);S.ok[col]=1;toast('Não foi possível carregar os dados: '+err.message);render()})}
-async function boot(){render();idb=await idbOpen();
+/* ---------- start ---------- */
+async function boot(){let saved=null;try{saved=JSON.parse(ls.get('repertorio_dados')||'null')}catch(e){}
+  if(saved&&Array.isArray(saved.songs)){S.songs=saved.songs;S.cats=saved.cats||[];S.events=saved.events||[];S.deleted=saved.deleted||{}}
+  else{S.songs=SEED.songs;S.cats=SEED.cats;S.events=SEED.events;S.deleted={};persist()}
+  render();idb=await idbOpen();
   try{const[k,v]=await Promise.all([idbDo('readonly',s=>s.getAllKeys()),idbDo('readonly',s=>s.getAll())]);(k||[]).forEach((id,i)=>{hasAudio.add(id);audioNames.set(id,v?.[i]?.name||'Áudio')});render()}catch(e){}
-  const c=window.claude;
-  if(!c?.use){noDb=true;render();return}
-  const[d,a]=await Promise.all([c.use('db').catch(()=>null),c.use('assets').catch(()=>null)]);db=d;assets=a;
-  if(!db){noDb=true;render()}else['songs','cats','events'].forEach(sub);
-  if(modal?.type==='editor')drawModal()}
-function start(d){d=d||{};if(d.ui)Object.assign(S.ui,d.ui);
-  document.getElementById('q').value=S.ui.q;document.getElementById('sort').value=S.ui.sort;
-  if(d.draft){draft=d.draft;draft.sheets=draft.sheets.filter(s=>!s.uploading);modal={type:'editor'};drawModal()}
-  boot()}
-const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({ui:S.ui,draft:modal?.type==='editor'?draft:null}));
-if(hot?.ready)hot.ready(start);else start(hot?.data??{});
+  loadGIS();addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tokenOk())scheduleSync()})}
+document.getElementById('q').value=S.ui.q;document.getElementById('sort').value=S.ui.sort;
+boot();
 }
 </script>
 </body></html>
