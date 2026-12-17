@@ -1,6 +1,8 @@
-<!DOCTYPE html><!-- Repertório · versão 8 -->
+<!DOCTYPE html><!-- Repertório · versão 10 -->
 <!--
   Histórico de versões
+  v10 (17/12/2026) Botão de sol/lua no topo para alternar entre modo claro e escuro (segue o aparelho até você escolher; a escolha fica salva).
+  v9 (17/12/2026) Passo a passo guiado dentro do app para conectar o Google Drive (links diretos, copiar endereço do app, colar o ID e conectar); aviso na tela inicial até configurar.
   v8 (17/12/2026) Versão para hospedar no GitHub: dados salvos no aparelho e sincronizados com o Google Drive (catálogo, playlists, partituras e áudios); backup em arquivo; partituras em PDF exibidas página por página; ícone em icon.png.
   v7 (17/12/2026) Ícone do app para a tela de início (iOS e Android) e ícone da aba.
   v6 (17/12/2026) Músicas sugeridas para violino com playbacks do YouTube; excluir várias músicas de uma vez; número da versão no rodapé.
@@ -12,6 +14,7 @@
 -->
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Repertório</title>
+<script>try{var t=localStorage.getItem("repertorio_tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="description" content="Catálogo de músicas de um músico para eventos. As músicas ficam organizadas por categoria, como casamento, festa, funeral, recepção e orquestra, cada uma com links para ouvir no YouTube, Spotify ou outras fontes e partituras em PDF ou imagem. Tem busca, visualizador de partituras e playlists por evento, com seleção rápida de músicas e partituras em sequência para tocar no evento. Parecido com um gerenciador de setlist ou pasta de repertório.">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" type="image/png" href="icon.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Repertório"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b1b3d">
@@ -38,11 +41,13 @@ header::before{content:"";position:absolute;left:0;right:0;bottom:22px;height:57
 h1{font:italic 600 clamp(36px,6vw,52px)/1.05 Fraunces,Georgia,serif;margin:0}
 .sub{color:#cdbfdc;margin:8px 0 0;font-size:15px}
 .hact{display:flex;gap:10px;flex-wrap:wrap}
+header .tbtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#f6f0fb;display:grid;place-items:center;flex:none;padding:0}
+header .tbtn:hover{background:rgba(255,255,255,.16)}header .tbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 header .btn:not(.pri){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#f6f0fb}
 header::after{content:"";position:absolute;right:-60px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(224,78,95,.35),transparent 70%);pointer-events:none}
 </style>
 <header><div class="wrap hd"><div><h1>Repertório</h1><p class="sub" id="stat">Abrindo seu catálogo…</p></div>
-<div class="hact"><button class="btn" id="syncb" data-act="drive">Google Drive</button><button class="btn" data-act="newEvent">Nova playlist</button><button class="btn pri" data-act="newSong">+ Adicionar música</button></div></div></header>
+<div class="hact"><button class="tbtn" id="themeb" data-act="theme"></button><button class="btn" id="syncb" data-act="drive">Google Drive</button><button class="btn" data-act="newEvent">Nova playlist</button><button class="btn pri" data-act="newSong">+ Adicionar música</button></div></div></header>
 
 <style>
 nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
@@ -64,6 +69,11 @@ nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--b
 .song.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--bg))}
 .pdfw{width:100%;padding:8px;display:grid;gap:8px}.pdfw canvas{width:100%;height:auto;display:block;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .note .btn{margin-left:8px;vertical-align:middle}.drv p{margin:6px 0}.ok{color:#128a3e;font-weight:600}.bad{color:var(--acc);font-weight:600}
+.tour{display:grid;gap:10px}.tdots{display:flex;gap:6px;margin:14px 0 4px}.tdots i{flex:1;height:5px;border-radius:3px;background:var(--line)}.tdots i.on{background:var(--acc)}
+.tstep{font-size:13px;color:var(--mut);font-weight:600}.tour h3{margin:0;font-size:20px;color:var(--ink)}.tour ol{margin:4px 0;padding-left:22px;display:grid;gap:6px}.tour li b{font-weight:600}
+.tlink{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--band);color:#fff;text-decoration:none;font-weight:600;justify-self:start}
+.copyrow{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px}.copyrow code{flex:1;font-size:15px}
+.tip{background:color-mix(in srgb,var(--acc) 9%,var(--bg));border-radius:10px;padding:10px 12px;font-size:14px}
 .vnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vnav span{color:var(--mut);font-size:14px}
 </style>
 <nav><div class="wrap"><div class="views"><button data-act="view" data-v="songs" aria-pressed="true">Músicas</button><button data-act="view" data-v="events" aria-pressed="false">Playlists de eventos</button></div>
@@ -105,7 +115,7 @@ main{padding-block:16px 64px}
 @media(max-width:640px){.set .song{grid-template-columns:auto minmax(0,1fr)}.set .song .t{grid-column:auto}.set .song .key{display:none}.set .song .acts{grid-column:1/-1;justify-content:flex-start}}
 </style>
 <main class="wrap" id="main"><p class="mut">Carregando…</p></main>
-<footer class="wrap" style="color:var(--mut);font-size:13px;padding-block:0 32px">Repertório · versão 8</footer>
+<footer class="wrap" style="color:var(--mut);font-size:13px;padding-block:0 32px">Repertório · versão 10</footer>
 
 <style>
 .ov{position:fixed;inset:0;z-index:30;background:rgba(12,8,16,.6);display:flex;justify-content:center;align-items:flex-start;padding:5vh 12px;overflow-y:auto}
@@ -395,12 +405,18 @@ document.addEventListener('click',e=>{
     case 'here':{if(modal?.type==='song')closeM();const ev=S.ui.view==='events'&&S.ui.ev&&evOf(S.ui.ev);playSong(id,ev?(ev.songIds||[]).filter(song):[]);break}
     case 'audDel':{const s=song(id);ask(`Remover o áudio de “${s?s.title:''}”?`,'O arquivo é apagado deste aparelho e do Google Drive. A música continua no catálogo.',async()=>{if(P.song===id)closePlayer();await audioDel(id);render()},null,'Remover');break}
     case 'cats':openM({type:'cats'});break;
-    case 'drive':openM({type:'drive'});break;
+    case 'theme':{const n=curTheme()==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);ls.set('repertorio_tema',n);drawTheme();break}
+    case 'drive':openM({type:'drive',tour:clientId()?null:0});break;
     case 'gConnect':connect();break;
     case 'gSync':sync(true);break;
     case 'gOff':disconnect();break;
     case 'gSaveId':{const v=(document.getElementById('gcid')?.value||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast('Cole o ID completo, terminando em .apps.googleusercontent.com');break}ls.set('repertorio_gclient',v);loadGIS();drawModal();toast('ID salvo. Agora toque em Conectar.');break}
-    case 'gClearId':ls.del('repertorio_gclient');drawModal();break;
+    case 'gClearId':ls.del('repertorio_gclient');modal.tour=0;drawModal();break;
+    case 'tourGo':modal.tour=+b.dataset.i;drawModal();M.querySelector('.md')?.scrollIntoView({block:'start'});break;
+    case 'copyOrigin':navigator.clipboard?.writeText(location.origin).then(()=>toast('Endereço copiado'),()=>toast('Selecione e copie o endereço'));break;
+    case 'gSaveConnect':{const v=(document.getElementById('gcid')?.value||'').trim();if(!/\.apps\.googleusercontent\.com$/.test(v)){toast('Cole o ID completo, terminando em .apps.googleusercontent.com');break}
+      ls.set('repertorio_gclient',v);modal.tour=null;drawModal();loadGIS().then(ok=>{if(ok)connect();else toast('Não foi possível carregar o login do Google. Verifique a internet.')});break}
+    case 'tourLater':ls.set('repertorio_tourlater','1');render();break;
     case 'backup':downloadBackup();break;
     case 'catAdd':addCat();break;
     case 'catColor':{const c=catOf(id);if(!c)return;const i=PAL.indexOf(c.color);saveCat({...c,color:PAL[(i+1)%PAL.length]});break}
@@ -493,7 +509,7 @@ function loadGIS(){if(!clientId())return Promise.resolve(false);if(!gisP)gisP=lo
 function connect(){if(!clientId()){openM({type:'drive'});return}
   if(!window.google?.accounts?.oauth2){toast('Carregando o Google… toque de novo em Conectar em instantes.');loadGIS();return}
   if(!gClient||gClient._cid!==clientId()){gClient=google.accounts.oauth2.initTokenClient({client_id:clientId(),scope:'https://www.googleapis.com/auth/drive.file',
-    callback:r=>{if(r.error){syncErr=r.error;render();if(modal?.type==='drive')drawModal();return}gToken=r.access_token;gExp=Date.now()+((+r.expires_in||3600)-60)*1000;ls.set('repertorio_gconnected','1');syncErr='';render();if(modal?.type==='drive')drawModal();sync()},
+    callback:r=>{if(r.error){syncErr=r.error;render();if(modal?.type==='drive')drawModal();return}gToken=r.access_token;gExp=Date.now()+((+r.expires_in||3600)-60)*1000;ls.set('repertorio_gconnected','1');syncErr='';render();if(modal?.type==='drive'){modal.tour=null;drawModal()}toast('Google Drive conectado!');sync()},
     error_callback:e=>{syncErr=e?.type==='popup_closed'?'':'Não foi possível abrir o login do Google ('+(e?.type||'erro')+').';render();if(modal?.type==='drive')drawModal()}});gClient._cid=clientId()}
   gClient.requestAccessToken({prompt:ls.get('repertorio_gconnected')?'':'consent'})}
 function disconnect(){if(gToken&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(gToken,()=>{});gToken=null;gExp=0;ls.del('repertorio_gconnected');fcache={};render();if(modal?.type==='drive')drawModal();toast('Google Drive desconectado. Seus dados continuam neste aparelho.')}
@@ -528,15 +544,35 @@ async function syncFiles(root){let q=[];try{q=JSON.parse(ls.get('repertorio_driv
     if(audio&&!audio.driveId){const v=await audioLocal(s.id);if(v){auds=auds||await folder('Áudios',root);audio.driveId=await createFile(v.blob,audio.name||v.name||'audio',auds);dirty=true}}
     if(dirty){const cur=song(s.id);if(cur)put('songs',s.id,{...strip(cur),sheets:(cur.sheets||[]).map(y=>{const z=sheets.find(k=>k.id===y.id);return z&&z.driveId&&!y.driveId?{...y,driveId:z.driveId}:y}),audio:cur.audio&&audio&&!cur.audio.driveId&&cur.audio.name===audio.name?audio:cur.audio})}}}
 function drawSyncBtn(){const b=document.getElementById('syncb');if(!b)return;b.textContent=syncing?'Sincronizando…':tokenOk()?(syncErr?'Drive: erro':'Drive conectado'):ls.get('repertorio_gconnected')?'Reconectar Drive':'Google Drive'}
-function driveNote(){if(ls.get('repertorio_gconnected')&&!tokenOk())return '<p class="note">Toque para sincronizar com o Google Drive.<button class="btn pri" data-act="gConnect">Reconectar</button></p>';
+function driveNote(){if(!clientId()&&!ls.get('repertorio_tourlater'))return '<p class="note">Quer suas músicas e partituras em todos os seus aparelhos? Conecte o Google Drive em 6 passos.<button class="btn pri" data-act="drive">Ver passo a passo</button><button class="btn" data-act="tourLater">Agora não</button></p>';if(ls.get('repertorio_gconnected')&&!tokenOk())return '<p class="note">Toque para sincronizar com o Google Drive.<button class="btn pri" data-act="gConnect">Reconectar</button></p>';
   if(syncErr&&tokenOk())return `<p class="note">Problema na sincronização: ${esc(syncErr)}<button class="btn" data-act="gSync">Tentar de novo</button></p>`;return ''}
+const TOUR=[
+ {t:'Conectar o Google Drive',b:`<p>Com o Google Drive conectado, suas músicas, playlists, partituras e áudios aparecem em todos os seus aparelhos. Cada pessoa usa o próprio Google Drive, e o Repertório só enxerga os arquivos que ele mesmo criou.</p>
+  <p>Para isso, o Google pede que você crie uma “chave” gratuita para o app. São 6 passos, cerca de 10 minutos, e só precisa ser feito <b>uma vez</b>.</p>
+  <div class="tip">Dica: faça no computador. Deixe este app aberto e abra os links do Google em outra aba.</div>`},
+ {t:'Criar um projeto no Google Cloud',u:'https://console.cloud.google.com/projectcreate',l:'Abrir “Novo projeto”',b:`<ol><li>Entre com a conta Google em que você quer guardar seus arquivos.</li><li>Em <b>Nome do projeto</b>, escreva <b>Repertorio</b>.</li><li>Toque em <b>Criar</b> e espere alguns segundos.</li><li>No topo da página, confira se o projeto <b>Repertorio</b> está selecionado.</li></ol>
+  <div class="tip">Se aparecer um pedido para aceitar os Termos de Serviço, aceite. Não é preciso cadastrar cartão.</div>`},
+ {t:'Ativar a API do Google Drive',u:'https://console.cloud.google.com/apis/library/drive.googleapis.com',l:'Abrir “Google Drive API”',b:`<ol><li>Confira no topo se o projeto <b>Repertorio</b> está selecionado.</li><li>Toque no botão azul <b>Ativar</b>.</li></ol>`},
+ {t:'Configurar a tela de permissão',u:'https://console.cloud.google.com/auth/overview',l:'Abrir “Google Auth Platform”',b:`<ol><li>Toque em <b>Primeiros passos</b> (ou <b>Get started</b>).</li><li><b>Nome do app:</b> Repertório. <b>E-mail de suporte:</b> o seu e-mail. Toque em <b>Próximo</b>.</li><li><b>Público-alvo:</b> escolha <b>Externo</b>. Toque em <b>Próximo</b>.</li><li><b>Informações de contato:</b> o seu e-mail. Toque em <b>Próximo</b>.</li><li>Marque que concorda com a política e toque em <b>Criar</b>.</li></ol>`},
+ {t:'Adicionar você como usuário de teste',u:'https://console.cloud.google.com/auth/audience',l:'Abrir “Público-alvo”',b:`<ol><li>Desça até <b>Usuários de teste</b>.</li><li>Toque em <b>+ Adicionar usuários</b>.</li><li>Digite o seu e-mail do Google e toque em <b>Salvar</b>.</li></ol>
+  <div class="tip">Deixe o app em modo <b>Teste</b>. Não é preciso publicar nem pedir verificação ao Google, porque só você vai usar.</div>`},
+ {t:'Criar o ID do cliente',u:'https://console.cloud.google.com/auth/clients/create',l:'Abrir “Criar cliente”',b:()=>`<ol><li><b>Tipo de aplicativo:</b> <b>Aplicativo da Web</b>.</li><li><b>Nome:</b> Repertório.</li><li>Em <b>Origens JavaScript autorizadas</b>, toque em <b>+ Adicionar URI</b> e cole o endereço deste app:</li></ol>
+  ${/^https:/.test(location.origin)?`<div class="copyrow"><code>${esc(location.origin)}</code><button class="mini" data-act="copyOrigin">Copiar</button></div>`:`<div class="tip">Abra este app pelo endereço publicado (começando com https://) para ver o endereço que deve ser colado aqui.</div>`}
+  <ol start="4"><li>Deixe <b>URIs de redirecionamento</b> em branco e toque em <b>Criar</b>.</li><li>Copie o <b>ID do cliente</b> que aparece. Ele termina em <b>.apps.googleusercontent.com</b>.</li></ol>`},
+ {t:'Colar o ID e conectar',b:()=>`<p>Cole aqui o ID do cliente que você copiou:</p><input class="in" id="gcid" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off" value="${esc(clientId())}">
+  <button class="btn pri" data-act="gSaveConnect" style="justify-self:start">Salvar e conectar</button>
+  <div class="tip">Na janela do Google, escolha sua conta. Se aparecer <b>“O Google não verificou este app”</b>, é normal (o app é seu e está em teste): toque em <b>Continuar</b> e permita o acesso.</div>`}];
+function tourHTML(){const i=Math.max(0,Math.min(TOUR.length-1,modal.tour??0)),s=TOUR[i],body=typeof s.b==='function'?s.b():s.b;
+  return `<div class="tdots">${TOUR.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div><div class="tour"><span class="tstep">${i===0?'Introdução':'Passo '+i+' de '+(TOUR.length-1)}</span><h3>${s.t}</h3>${body}
+  ${s.u?`<a class="tlink" href="${s.u}" target="_blank" rel="noopener">${s.l} ↗</a>`:''}</div>
+  <div class="mf">${i?`<button class="btn" data-act="tourGo" data-i="${i-1}">‹ Anterior</button>`:''}${i<TOUR.length-1?`<button class="btn pri" data-act="tourGo" data-i="${i+1}">${i?'Feito, próximo ›':'Começar ›'}</button>`:''}</div>`}
 function driveM(){const id=clientId(),last=+ls.get('repertorio_lastsync')||0;
   return `<div class="mh"><h2>Google Drive</h2><button class="x" data-act="close" aria-label="Fechar">✕</button></div><div class="drv">
   <p class="hint">Seu catálogo, playlists, partituras e áudios ficam salvos neste aparelho e, com o Google Drive conectado, também na pasta <b>Repertório</b> do seu Drive. Assim tudo aparece no celular, tablet e computador.</p>
-  ${!id?`<label for="gcid">ID do cliente OAuth do Google</label><input class="in" id="gcid" placeholder="123456-abc.apps.googleusercontent.com" autocomplete="off"><p class="hint" style="margin-top:6px">Criado uma vez no Google Cloud Console (veja o passo a passo enviado no chat).</p><div class="mf" style="margin-top:12px"><button class="btn pri" data-act="gSaveId">Salvar ID</button></div>`:
+  ${!id||modal.tour!=null?tourHTML():
   `<p>Status: ${tokenOk()?'<span class="ok">conectado</span>':'<span class="bad">desconectado</span>'}${syncing?' · sincronizando…':''}</p>${last?`<p class="mut">Última sincronização: ${esc(new Date(last).toLocaleString('pt-BR'))}</p>`:''}${syncErr?`<p class="bad">${esc(syncErr)}</p>`:''}
   <div class="plays" style="margin-top:12px">${tokenOk()?`<button class="btn pri" data-act="gSync">Sincronizar agora</button><button class="btn" data-act="gOff">Desconectar</button>`:`<button class="btn pri" data-act="gConnect">${ls.get('repertorio_gconnected')?'Reconectar':'Conectar Google Drive'}</button>`}</div>
-  ${GOOGLE_CLIENT_ID?'':`<p class="hint" style="margin-top:12px">ID do cliente: ${esc(id.slice(0,18))}… <button class="mini" data-act="gClearId">Trocar</button></p>`}`}
+  ${GOOGLE_CLIENT_ID?'':`<p class="hint" style="margin-top:12px">ID do cliente: ${esc(id.slice(0,18))}… <button class="mini" data-act="gClearId">Trocar</button></p>`}<p><button class="mini" data-act="tourGo" data-i="0">Ver o passo a passo de novo</button></p>`}
   <h3>Backup em arquivo</h3><p class="hint">Baixe uma cópia do catálogo e das playlists (sem os PDFs e áudios) ou importe um backup. A importação junta os dados, não apaga nada.</p>
   <div class="plays"><button class="btn" data-act="backup">Baixar backup</button><label class="btn fileb" style="display:inline-flex;align-items:center;position:relative">Importar backup<input type="file" id="bkin" accept="application/json,.json"></label></div></div>`}
 function downloadBackup(){const b=new Blob([JSON.stringify(snapshotData(),null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');const d=new Date();
@@ -584,6 +620,15 @@ $('pl-n').addEventListener('click',()=>{const n=nextId();if(n)playSong(n,P.queue
 $('pl-x').addEventListener('click',closePlayer);
 $('pl-s').addEventListener('input',()=>{P.seeking=true});
 $('pl-s').addEventListener('change',e=>{const d=P.el.duration;if(d)P.el.currentTime=e.target.value/1000*d;P.seeking=false});
+
+/* ---------- theme ---------- */
+const SUN='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/></svg>';
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function curTheme(){const t=document.documentElement.getAttribute('data-theme');return t==='light'||t==='dark'?t:(mq.matches?'dark':'light')}
+function drawTheme(){const b=document.getElementById('themeb'),d=curTheme()==='dark';b.innerHTML=d?SUN:MOON;b.setAttribute('aria-label',d?'Mudar para modo claro':'Mudar para modo escuro');b.title=b.getAttribute('aria-label');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',d?'#121016':'#2b1b3d')}
+mq.addEventListener?.('change',drawTheme);drawTheme();
 
 /* ---------- start ---------- */
 async function boot(){let saved=null;try{saved=JSON.parse(ls.get('repertorio_dados')||'null')}catch(e){}
