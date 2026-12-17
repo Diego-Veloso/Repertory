@@ -1,6 +1,7 @@
-<!DOCTYPE html><!-- Repertório · versão 10 -->
+<!DOCTYPE html><!-- Repertório · versão 11 -->
 <!--
   Histórico de versões
+  v11 (17/12/2026) Cabeçalho mais baixo; botões de modo claro/escuro e do Google Drive pequenos, no canto superior direito (o do Drive mostra o status com um ponto colorido).
   v10 (17/12/2026) Botão de sol/lua no topo para alternar entre modo claro e escuro (segue o aparelho até você escolher; a escolha fica salva).
   v9 (17/12/2026) Passo a passo guiado dentro do app para conectar o Google Drive (links diretos, copiar endereço do app, colar o ID e conectar); aviso na tela inicial até configurar.
   v8 (17/12/2026) Versão para hospedar no GitHub: dados salvos no aparelho e sincronizados com o Google Drive (catálogo, playlists, partituras e áudios); backup em arquivo; partituras em PDF exibidas página por página; ícone em icon.png.
@@ -36,18 +37,22 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 
 <style>
 header{background:var(--band);color:#f4eff6;position:relative;overflow:hidden}
-header::before{content:"";position:absolute;left:0;right:0;bottom:22px;height:57px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.12) 0 1px,transparent 1px 14px);pointer-events:none}
-.hd{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding-block:30px 28px;position:relative}
-h1{font:italic 600 clamp(36px,6vw,52px)/1.05 Fraunces,Georgia,serif;margin:0}
-.sub{color:#cdbfdc;margin:8px 0 0;font-size:15px}
+header::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:41px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.12) 0 1px,transparent 1px 14px);pointer-events:none}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"t a i";gap:10px 14px;align-items:center;padding-block:12px;position:relative}
+.ttl{grid-area:t}.hact{grid-area:a}.hic{grid-area:i;display:flex;gap:8px}
+.hact{display:flex;gap:8px}.hact .btn{white-space:nowrap}
+@media(max-width:700px){.hd{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t i" "a a";padding-block:10px}.hact .btn{flex:1;min-height:40px;padding:0 12px;font-size:15px}}
+h1{font:italic 600 clamp(24px,3.6vw,30px)/1.1 Fraunces,Georgia,serif;margin:0}
+.sub{color:#cdbfdc;margin:2px 0 0;font-size:13px}
 .hact{display:flex;gap:10px;flex-wrap:wrap}
-header .tbtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#f6f0fb;display:grid;place-items:center;flex:none;padding:0}
-header .tbtn:hover{background:rgba(255,255,255,.16)}header .tbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header .tbtn{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#f6f0fb;display:grid;place-items:center;flex:none;padding:0}
+header .tbtn:hover{background:rgba(255,255,255,.16)}header .tbtn .dot{position:absolute;right:3px;top:3px;width:10px;height:10px;border-radius:50%;border:2px solid var(--band)}.dot.on{background:#34c759}.dot.warn{background:#ffb020}.dot.err{background:var(--acc)}.dot.busy{background:#5ac8fa;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.3}}header .tbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 header .btn:not(.pri){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#f6f0fb}
-header::after{content:"";position:absolute;right:-60px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(224,78,95,.35),transparent 70%);pointer-events:none}
+header::after{content:"";position:absolute;right:-60px;top:-120px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(224,78,95,.35),transparent 70%);pointer-events:none}
 </style>
-<header><div class="wrap hd"><div><h1>Repertório</h1><p class="sub" id="stat">Abrindo seu catálogo…</p></div>
-<div class="hact"><button class="tbtn" id="themeb" data-act="theme"></button><button class="btn" id="syncb" data-act="drive">Google Drive</button><button class="btn" data-act="newEvent">Nova playlist</button><button class="btn pri" data-act="newSong">+ Adicionar música</button></div></div></header>
+<header><div class="wrap hd"><div class="ttl"><h1>Repertório</h1><p class="sub" id="stat">Abrindo seu catálogo…</p></div>
+<div class="hact"><button class="btn" data-act="newEvent">Nova playlist</button><button class="btn pri" data-act="newSong">+ Adicionar música</button></div>
+<div class="hic"><button class="tbtn" id="syncb" data-act="drive"></button><button class="tbtn" id="themeb" data-act="theme"></button></div></div></header>
 
 <style>
 nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
@@ -115,7 +120,7 @@ main{padding-block:16px 64px}
 @media(max-width:640px){.set .song{grid-template-columns:auto minmax(0,1fr)}.set .song .t{grid-column:auto}.set .song .key{display:none}.set .song .acts{grid-column:1/-1;justify-content:flex-start}}
 </style>
 <main class="wrap" id="main"><p class="mut">Carregando…</p></main>
-<footer class="wrap" style="color:var(--mut);font-size:13px;padding-block:0 32px">Repertório · versão 10</footer>
+<footer class="wrap" style="color:var(--mut);font-size:13px;padding-block:0 32px">Repertório · versão 11</footer>
 
 <style>
 .ov{position:fixed;inset:0;z-index:30;background:rgba(12,8,16,.6);display:flex;justify-content:center;align-items:flex-start;padding:5vh 12px;overflow-y:auto}
@@ -543,7 +548,10 @@ async function syncFiles(root){let q=[];try{q=JSON.parse(ls.get('repertorio_driv
     let audio=s.audio?{...s.audio}:null;
     if(audio&&!audio.driveId){const v=await audioLocal(s.id);if(v){auds=auds||await folder('Áudios',root);audio.driveId=await createFile(v.blob,audio.name||v.name||'audio',auds);dirty=true}}
     if(dirty){const cur=song(s.id);if(cur)put('songs',s.id,{...strip(cur),sheets:(cur.sheets||[]).map(y=>{const z=sheets.find(k=>k.id===y.id);return z&&z.driveId&&!y.driveId?{...y,driveId:z.driveId}:y}),audio:cur.audio&&audio&&!cur.audio.driveId&&cur.audio.name===audio.name?audio:cur.audio})}}}
-function drawSyncBtn(){const b=document.getElementById('syncb');if(!b)return;b.textContent=syncing?'Sincronizando…':tokenOk()?(syncErr?'Drive: erro':'Drive conectado'):ls.get('repertorio_gconnected')?'Reconectar Drive':'Google Drive'}
+const CLOUD='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.5 9.2 4.7 4.7 0 0 0 7 18.5z"/></svg>';
+function drawSyncBtn(){const b=document.getElementById('syncb');if(!b)return;
+  const st=syncing?['busy','Google Drive: sincronizando…']:tokenOk()?(syncErr?['err','Google Drive: erro na sincronização']:['on','Google Drive: conectado']):ls.get('repertorio_gconnected')?['warn','Google Drive: toque para reconectar']:['','Google Drive: não conectado'];
+  b.innerHTML=CLOUD+(st[0]?`<span class="dot ${st[0]}"></span>`:'');b.setAttribute('aria-label',st[1]);b.title=st[1]}
 function driveNote(){if(!clientId()&&!ls.get('repertorio_tourlater'))return '<p class="note">Quer suas músicas e partituras em todos os seus aparelhos? Conecte o Google Drive em 6 passos.<button class="btn pri" data-act="drive">Ver passo a passo</button><button class="btn" data-act="tourLater">Agora não</button></p>';if(ls.get('repertorio_gconnected')&&!tokenOk())return '<p class="note">Toque para sincronizar com o Google Drive.<button class="btn pri" data-act="gConnect">Reconectar</button></p>';
   if(syncErr&&tokenOk())return `<p class="note">Problema na sincronização: ${esc(syncErr)}<button class="btn" data-act="gSync">Tentar de novo</button></p>`;return ''}
 const TOUR=[
