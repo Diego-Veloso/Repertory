@@ -1,6 +1,9 @@
-<!DOCTYPE html><!-- Repertório · versão 18 -->
+<!DOCTYPE html><!-- Repertório · versão 21 -->
 <!--
   Histórico de versões
+  v21 (18/12/2026) Novas cores “Verniz de Cremona”, inspiradas no verniz de um Stradivarius: madeira escura no topo, laranja-avermelhado do verniz nos botões, âmbar e bordo claro; versão escura combinando. Cores das categorias ajustadas para tons quentes.
+  v20 (18/12/2026) Barra de seleção: “Nova playlist” (antes “Nova playlist com estas”) com “Excluir” ao lado; “Marcar todas visíveis” substituído por uma caixa “Selecionar todas” acima da lista.
+  v19 (18/12/2026) Barra de seleção com ✕ no canto superior direito (no lugar de “Cancelar”); busca escondida atrás de uma lupa ao lado da aba “Playlists de eventos”.
   v18 (18/12/2026) Fade-out (e fade-in) refeitos: o volume percebido cai de forma uniforme durante todo o tempo escolhido e chega ao silêncio exatamente no fim, sem sumir antes da hora.
   v17 (18/12/2026) Preparar playlist para o evento (baixa partituras e áudios para o aparelho); tela sempre acesa durante o player e as partituras; pedal virador de páginas e teclas no visualizador; início e fade-in por música; velocidade de estudo; momentos da cerimônia e duração total na playlist; dados do evento (horário, local, cliente, telefone, cachê); duplicar playlist; lista para o cliente (imprimir/PDF e copiar texto); lembrete de backup; novo playback de Trem-Bala.
   v16 (17/12/2026) Cartões de música mais compactos: categorias em etiquetas menores na mesma linha do artista; menos espaço interno.
@@ -25,11 +28,11 @@
 <script>try{var t=localStorage.getItem("repertorio_tema");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <meta name="description" content="Catálogo de músicas de um músico para eventos. As músicas ficam organizadas por categoria, como casamento, festa, funeral, recepção e orquestra, cada uma com links para ouvir no YouTube, Spotify ou outras fontes e partituras em PDF ou imagem. Tem busca, visualizador de partituras e playlists por evento, com seleção rápida de músicas e partituras em sequência para tocar no evento. Parecido com um gerenciador de setlist ou pasta de repertório.">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" type="image/png" href="icon.png"><link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-title" content="Repertório"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2b1b3d">
+<meta name="apple-mobile-web-app-title" content="Repertório"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#3b1d14">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121016);--ink:light-dark(#18141c,#f1edf4);--mut:light-dark(#6b6472,#a89fae);--line:light-dark(#e8e4eb,#2c2732);--card:light-dark(#f7f4fa,#1d1824);--acc:#e04e5f;--band:#2b1b3d}
+:root{color-scheme:light dark;--bg:light-dark(#fdf9f5,#17100d);--ink:light-dark(#2a1a14,#f5e9df);--mut:light-dark(#7a6458,#b69c8c);--line:light-dark(#eadbcd,#3a2a22);--card:light-dark(#f6ede3,#221814);--acc:light-dark(#b5452a,#d0603e);--amb:light-dark(#d9822b,#e39a4a);--band:light-dark(#3b1d14,#2a140e);--bandInk:#fbeee2;--bandMut:#d8bfae}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
@@ -37,25 +40,25 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 .btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:600}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(224,78,95,.3)}.btn.dg{color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 4px 14px rgba(181,69,42,.28)}.btn.dg{color:var(--acc)}
 .mut{color:var(--mut);margin:4px 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-header{background:var(--band);color:#f4eff6;position:relative;overflow:hidden}
+header{background:var(--band);color:var(--bandInk);position:relative;overflow:hidden}
 header::before{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:41px;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.12) 0 1px,transparent 1px 14px);pointer-events:none}
 .hd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"t a i";gap:10px 14px;align-items:center;padding-block:12px;position:relative}
 .ttl{grid-area:t}.hact{grid-area:a}.hic{grid-area:i;display:flex;gap:8px}
 .hact{display:flex;gap:8px}.hact .btn{white-space:nowrap}
 @media(max-width:700px){.hd{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t i" "a a";padding-block:10px}.hact .btn{flex:1;min-height:40px;padding:0 12px;font-size:15px}}
 h1{font:italic 600 clamp(24px,3.6vw,30px)/1.1 Fraunces,Georgia,serif;margin:0}
-.sub{color:#cdbfdc;margin:2px 0 0;font-size:13px}
+.sub{color:var(--bandMut);margin:2px 0 0;font-size:13px}
 .hact{display:flex;gap:10px;flex-wrap:wrap}
-header .tbtn{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#f6f0fb;display:grid;place-items:center;flex:none;padding:0}
+header .tbtn{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:var(--bandInk);display:grid;place-items:center;flex:none;padding:0}
 header .tbtn:hover{background:rgba(255,255,255,.16)}header .tbtn .dot{position:absolute;right:3px;top:3px;width:10px;height:10px;border-radius:50%;border:2px solid var(--band)}.dot.on{background:#34c759}.dot.warn{background:#ffb020}.dot.err{background:var(--acc)}.dot.busy{background:#5ac8fa;animation:pulse 1s infinite alternate}@keyframes pulse{to{opacity:.3}}header .tbtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-header .btn:not(.pri){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#f6f0fb}
-header::after{content:"";position:absolute;right:-60px;top:-120px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(224,78,95,.35),transparent 70%);pointer-events:none}
+header .btn:not(.pri){background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:var(--bandInk)}
+header::after{content:"";position:absolute;right:-60px;top:-120px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(217,130,43,.32),transparent 70%);pointer-events:none}
 </style>
 <header><div class="wrap hd"><div class="ttl"><h1>Repertório</h1><p class="sub" id="stat">Abrindo seu catálogo…</p></div>
 <div class="hact"><button class="btn" data-act="newEvent">Nova playlist</button><button class="btn pri" data-act="newSong">+ Adicionar música</button></div>
@@ -66,19 +69,22 @@ nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--b
 .views{display:flex;gap:4px;padding-top:10px}
 .views button{border:0;background:none;padding:10px 14px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;min-height:44px}
 .views button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+.views .srch{width:44px;padding:0;display:grid;place-items:center;border-bottom-color:transparent!important}.views .srch svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.views .srch.on{color:var(--acc)}
 .tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding-block:12px;align-items:center}
 .tools .btn{white-space:nowrap}
 @media(max-width:640px){.tools{grid-template-columns:minmax(0,1fr) auto}.tools input{grid-column:1/-1}.tools select{width:100%}}
 .tools input,.tools select{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 14px;font-size:16px}
-.tools input{width:100%}
+.tools input{width:100%}.tools input[hidden]{display:none}
 .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px}
 .cat{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);font-weight:500}
 .cat i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--ink))}
 .cat small{color:var(--mut);font-size:13px}
 .cat[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.cat[aria-pressed=true] small{color:inherit;opacity:.7}
 .cat.ghost{border-style:dashed;color:var(--mut)}
-.selbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;margin-bottom:12px;border-radius:14px;background:color-mix(in srgb,var(--acc) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
-.selbar[hidden]{display:none}.selbar b{margin-right:auto}.selbar .in{width:auto;max-width:260px;background:var(--bg)}
+.selbar{position:relative;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 56px 12px 14px;margin-bottom:12px;border-radius:14px;background:color-mix(in srgb,var(--acc) 10%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.selbar[hidden]{display:none}.selbar .x{position:absolute;top:6px;right:6px;background:transparent}.selbar .x:hover{background:var(--card)}.selbar b{margin-right:auto}.selbar .in{width:auto;max-width:260px;background:var(--bg)}
+.selall{display:inline-flex;align-items:center;gap:10px;min-height:40px;margin:0 0 6px 8px;font-size:14px;font-weight:600;color:var(--mut);cursor:pointer}.selall span{font-weight:400}
+.selall input{width:20px;height:20px;accent-color:var(--acc);margin:0;cursor:pointer}
 .pick{width:24px;height:24px;accent-color:var(--acc);margin:0;cursor:pointer}
 .song.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--bg))}
 .pdfw{width:100%;padding:8px;display:grid;gap:8px}.pdfw canvas{width:100%;height:auto;display:block;box-shadow:0 1px 4px rgba(0,0,0,.2)}
@@ -101,7 +107,7 @@ nav{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--b
 .vhint{font-size:12px;color:var(--mut);margin:6px 2px 0;text-align:center}
 .vnav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.vnav span{color:var(--mut);font-size:14px}
 </style>
-<nav><div class="wrap"><div class="views"><button data-act="view" data-v="songs" aria-pressed="true">Músicas</button><button data-act="view" data-v="events" aria-pressed="false">Playlists de eventos</button></div>
+<nav><div class="wrap"><div class="views"><button data-act="view" data-v="songs" aria-pressed="true">Músicas</button><button data-act="view" data-v="events" aria-pressed="false">Playlists de eventos</button><button class="srch" id="srchb" data-act="search" aria-label="Buscar músicas" title="Buscar músicas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div>
 <div id="songTools"><div class="tools"><input id="q" type="search" placeholder="Buscar por título, artista, tom, observações…" aria-label="Buscar músicas"><select id="sort" aria-label="Ordenar músicas"><option value="title">Título (A–Z)</option><option value="artist">Por artista</option><option value="new">Adicionadas recentemente</option></select><button class="btn" id="selbtn" data-act="selMode">Selecionar músicas</button></div>
 <div class="cats" id="cats"></div><div class="selbar" id="selbar" hidden></div></div></div></nav>
 
@@ -132,7 +138,7 @@ main{padding-block:16px 64px}
 .ev{display:flex;gap:16px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 16px;min-height:88px}
 .ev:hover{background:var(--card)}
 .ev .d{flex:none;width:60px;text-align:center;border-radius:12px;background:var(--acc);color:#fff;padding:8px 0;line-height:1.15}
-.ev .d b{display:block;font-size:24px}.ev .d small{font-size:13px;color:#fff3f4}
+.ev .d b{display:block;font-size:24px}.ev .d small{font-size:13px;color:#fbeee2}
 .ev .e b{display:block;font-size:17px}.ev .e small{color:var(--mut);font-size:14px}
 .evh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-end;margin:4px 0 16px}
 .evt{font:italic 600 clamp(28px,4.4vw,42px)/1.1 Fraunces,Georgia,serif;margin:0}
@@ -142,7 +148,7 @@ main{padding-block:16px 64px}
 @media(max-width:640px){.set .song{grid-template-columns:auto minmax(0,1fr)}.set .song .t{grid-column:auto}.set .song .key{display:none}.set .song .acts{grid-column:1/-1;justify-content:flex-start}}
 </style>
 <main class="wrap" id="main"><p class="mut">Carregando…</p></main>
-<footer class="wrap" id="foot" style="color:var(--mut);font-size:14px;padding-block:8px 32px;text-align:center">Repertório · versão 18</footer>
+<footer class="wrap" id="foot" style="color:var(--mut);font-size:14px;padding-block:8px 32px;text-align:center">Repertório · versão 21</footer>
 
 <style>
 .ov{position:fixed;inset:0;z-index:30;background:rgba(12,8,16,.6);display:flex;justify-content:center;align-items:flex-start;padding:5vh 12px;overflow-y:auto}
@@ -183,24 +189,24 @@ main{padding-block:16px 64px}
 #toast:empty{display:none}
 </style>
 <style>
-#pl{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--band);color:#f6f0fb;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+#pl{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--band);color:var(--bandInk);box-shadow:0 -8px 30px rgba(0,0,0,.25)}
 #pl[hidden]{display:none}
 .plw{display:flex;gap:14px;align-items:center;padding-block:12px;flex-wrap:wrap}
 .ppb{width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:var(--band);flex:none;display:grid;place-items:center}
 .ppb svg{width:18px;height:18px;fill:currentColor}
 .pli{flex:1 1 220px}.pli b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plr{display:flex;gap:10px;align-items:center;font-size:13px;color:#cdbfdc;font-variant-numeric:tabular-nums}
+.plr{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--bandMut);font-variant-numeric:tabular-nums}
 .plr input{flex:1;accent-color:var(--acc);min-height:32px}
 .plf{display:flex;gap:8px;align-items:center}
 .plf select{min-height:48px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;padding:0 10px;font-size:16px}
 .plf select option{color:#18141c}
-.fadeb{min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(224,78,95,.45);white-space:nowrap}
+.fadeb{min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--acc);color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(181,69,42,.4);white-space:nowrap}
 .fadeb.on{background:#fff;color:var(--acc)}.fadeb:disabled{opacity:.45;box-shadow:none;cursor:default}
 #pl .mini{background:transparent;border-color:rgba(255,255,255,.22);color:#fff}
 .fp{position:absolute;left:0;top:0;height:4px;background:var(--acc);width:0}
 body.playing{padding-bottom:150px}
 #ytw{position:fixed;right:16px;bottom:calc(var(--plh,90px) + 12px);width:min(420px,calc(100vw - 32px));z-index:34;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.4)}
-#ytw[hidden]{display:none}.ytbar{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 12px;background:var(--band);color:#f6f0fb;font-size:13px}
+#ytw[hidden]{display:none}.ytbar{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 12px;background:var(--band);color:var(--bandInk);font-size:13px}
 .ytbar span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ytbar a{color:#fff;white-space:nowrap;font-weight:600}
 .ytv{aspect-ratio:16/9}.ytv iframe,#ytp{width:100%;height:100%;border:0;display:block}
 body.ytm{padding-bottom:calc(var(--plh,90px) + 300px)}
@@ -225,12 +231,12 @@ body.ytm{padding-bottom:calc(var(--plh,90px) + 300px)}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okUrl=u=>typeof u==='string'&&/^https:\/\/\S+$/i.test(u.trim());
 const hex=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'#777777';
-const PAL=['#c2185b','#e65100','#546e7a','#00897b','#5e35b1','#1565c0','#9e7b00','#6d4c41'];
+const PAL=['#b03a5b','#d9822b','#5d6b70','#4f7f6a','#6b4a8a','#3f6a8c','#a8862a','#8a5a3c'];
 const SRC={yt:['YouTube','#d4150b'],sp:['Spotify','#128a3e'],am:['Apple Music','#e0203c'],sc:['SoundCloud','#d94800'],dz:['Deezer','#7b2fd6'],gd:['Google Drive','#1a73e8'],db:['Dropbox','#0061fe']};
 const PLAY='<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l7 4-7 4z"/></svg>';
 const main=document.getElementById('main'),M=document.getElementById('modal'),T=document.getElementById('toast');
-const S={songs:[],cats:[],events:[],deleted:{},ok:{},selMode:false,sel:new Set(),selEv:'',ui:{view:'songs',cat:'all',q:'',sort:'title',ev:null}};
-const APP_VERSION=18; /* lembre de atualizar também a primeira linha do arquivo */
+const S={search:false,songs:[],cats:[],events:[],deleted:{},ok:{},selMode:false,sel:new Set(),selEv:'',ui:{view:'songs',cat:'all',q:'',sort:'title',ev:null}};
+const APP_VERSION=21; /* lembre de atualizar também a primeira linha do arquivo */
 let modal=null,draft=null,pending=null,tt=0;
 const GOOGLE_CLIENT_ID=''; /* opcional: cole aqui o ID do cliente OAuth do Google (também pode ser informado dentro do app) */
 const SEED={"songs": [{"title": "Cânone em Ré", "artist": "Johann Pachelbel", "key": "D", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 6:21 (canal José Trinidad Violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=r-VJLy2-f6Q"}], "sheets": [], "fade": "", "fadeAt": "", "created": 10, "updated": 10, "sample": true, "id": "v-canon"}, {"title": "Ave Maria", "artist": "Franz Schubert", "key": "Bb", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano em Si♭, 4:55 (canal All Things Piano no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=p6uFJxLNZcs"}], "sheets": [], "fade": "", "fadeAt": "", "created": 11, "updated": 11, "sample": true, "id": "v-avemaria"}, {"title": "Ave Maria (Bach/Gounod)", "artist": "J. S. Bach / Charles Gounod", "key": "C", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 3:05 (canal Flute Graffiti no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=19hKYDejhwE"}], "sheets": [], "fade": "", "fadeAt": "", "created": 12, "updated": 12, "sample": true, "id": "v-avegounod"}, {"title": "Marcha Nupcial", "artist": "Felix Mendelssohn", "key": "C", "bpm": "", "notes": "Playback sugerido: play-along violino e piano, 1:27 (canal Sheet Music For All no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=Q1ADDpG7VGA"}], "sheets": [], "fade": "", "fadeAt": "", "created": 13, "updated": 13, "sample": true, "id": "v-mendelssohn"}, {"title": "Marcha Nupcial (Coro Nupcial)", "artist": "Richard Wagner", "key": "Bb", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 1:27 (canal first violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=VYQeR8Mb2h8"}], "sheets": [], "fade": "", "fadeAt": "", "created": 14, "updated": 14, "sample": true, "id": "v-wagner"}, {"title": "Jesus, Alegria dos Homens", "artist": "J. S. Bach", "key": "G", "bpm": "", "notes": "Playback sugerido: backing track, 3:55 (canal Music Minded, Music Hearted no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=KjRpZxve4v8"}], "sheets": [], "fade": "", "fadeAt": "", "created": 15, "updated": 15, "sample": true, "id": "v-jesu"}, {"title": "Ária na Corda Sol", "artist": "J. S. Bach", "key": "D", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 5:08 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=dk1sYBB_ktE"}], "sheets": [], "fade": "", "fadeAt": "", "created": 16, "updated": 16, "sample": true, "id": "v-aria"}, {"title": "A Thousand Years", "artist": "Christina Perri", "key": "", "bpm": "", "notes": "Playback sugerido: backing track para violino, 4:46 (canal José Trinidad Violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=Z7PtXgBuxlg"}], "sheets": [], "fade": "", "fadeAt": "", "created": 17, "updated": 17, "sample": true, "id": "v-thousand"}, {"title": "Perfect", "artist": "Ed Sheeran", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / playback, 4:40 (canal GMS Easy Music no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=Dc1oH7ly2yg"}], "sheets": [], "fade": "", "fadeAt": "", "created": 18, "updated": 18, "sample": true, "id": "v-perfect"}, {"title": "Hallelujah", "artist": "Leonard Cohen", "key": "", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 3:19 (canal ViOLiNiA no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "funeral"], "links": [{"url": "https://www.youtube.com/watch?v=TBww9J1Xcwo"}], "sheets": [], "fade": "", "fadeAt": "", "created": 19, "updated": 19, "sample": true, "id": "v-hallelujah"}, {"title": "Can't Help Falling in Love", "artist": "Elvis Presley", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 3:05 (canal Music Minded, Music Hearted no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=pQvi4f-fcto"}], "sheets": [], "fade": "", "fadeAt": "", "created": 20, "updated": 20, "sample": true, "id": "v-cant"}, {"title": "Trem-Bala", "artist": "Ana Vilela", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê instrumental (YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["wedding"], "links": [{"url": "https://www.youtube.com/watch?v=_rCBb1N4UR0"}], "sheets": [], "fade": "", "fadeAt": "", "created": 21, "updated": 21, "sample": true, "id": "v-trem"}, {"title": "Amazing Grace", "artist": "Tradicional", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / backing track, 3:01 (canal ViOLiNiA no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral"], "links": [{"url": "https://www.youtube.com/watch?v=DA5QvTx9k7c"}], "sheets": [], "fade": "", "fadeAt": "", "created": 22, "updated": 22, "sample": true, "id": "v-amazing"}, {"title": "Adágio em Sol Menor", "artist": "Albinoni / Giazotto", "key": "Gm", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 6:45 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=1HGP_RtfwG0"}], "sheets": [], "fade": "", "fadeAt": "", "created": 23, "updated": 23, "sample": true, "id": "v-albinoni"}, {"title": "Meditação de Thaïs", "artist": "Jules Massenet", "key": "D", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 5:06 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=YzgHDehsdDA"}], "sheets": [], "fade": "", "fadeAt": "", "created": 24, "updated": 24, "sample": true, "id": "v-thais"}, {"title": "Segura na Mão de Deus", "artist": "Hino", "key": "", "bpm": "", "notes": "Playback sugerido: playback, 4:08 (canal Jane Nascimento no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["funeral"], "links": [{"url": "https://www.youtube.com/watch?v=Ojk1Xv_1TZA"}], "sheets": [], "fade": "", "fadeAt": "", "created": 25, "updated": 25, "sample": true, "id": "v-segura"}, {"title": "Viva la Vida", "artist": "Coldplay", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / playback, 3:36 (canal GMS Easy Music no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party"], "links": [{"url": "https://www.youtube.com/watch?v=IjaX9NO8H7U"}], "sheets": [], "fade": "", "fadeAt": "", "created": 26, "updated": 26, "sample": true, "id": "v-vivalavida"}, {"title": "Bitter Sweet Symphony", "artist": "The Verve", "key": "", "bpm": "", "notes": "Playback sugerido: karaokê / backing track, 4:11 (canal ViOLiNiA no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party"], "links": [{"url": "https://www.youtube.com/watch?v=iBaRWCCb7kM"}], "sheets": [], "fade": "", "fadeAt": "", "created": 27, "updated": 27, "sample": true, "id": "v-bitter"}, {"title": "September", "artist": "Earth, Wind & Fire", "key": "", "bpm": "", "notes": "Playback sugerido: instrumental, 3:39 (canal n1klascom no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party", "reception"], "links": [{"url": "https://www.youtube.com/watch?v=a7Zle7sdTTs"}], "sheets": [], "fade": "", "fadeAt": "", "created": 28, "updated": 28, "sample": true, "id": "v-september"}, {"title": "Uptown Funk", "artist": "Mark Ronson ft. Bruno Mars", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 3:22 (canal Lolo García no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["party"], "links": [{"url": "https://www.youtube.com/watch?v=J_17JndaLzE"}], "sheets": [], "fade": "", "fadeAt": "", "created": 29, "updated": 29, "sample": true, "id": "v-uptown"}, {"title": "La Vie en Rose", "artist": "Édith Piaf", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 4:19 (canal Davide Severino no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception"], "links": [{"url": "https://www.youtube.com/watch?v=b8eHVIRNols"}], "sheets": [], "fade": "", "fadeAt": "", "created": 30, "updated": 30, "sample": true, "id": "v-lavie"}, {"title": "Fly Me to the Moon", "artist": "Frank Sinatra", "key": "", "bpm": "", "notes": "Playback sugerido: backing track swing, 120 bpm, 6:36 (canal BBsound no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception"], "links": [{"url": "https://www.youtube.com/watch?v=hst2N9sxY0Q"}], "sheets": [], "fade": "", "fadeAt": "", "created": 31, "updated": 31, "sample": true, "id": "v-fly"}, {"title": "Garota de Ipanema", "artist": "Tom Jobim / Vinicius de Moraes", "key": "", "bpm": "", "notes": "Playback sugerido: backing track, 110 bpm, 6:08 (canal Guitare Improvisation no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception"], "links": [{"url": "https://www.youtube.com/watch?v=RRP73Ex2FJQ"}], "sheets": [], "fade": "", "fadeAt": "", "created": 32, "updated": 32, "sample": true, "id": "v-ipanema"}, {"title": "Por una Cabeza", "artist": "Carlos Gardel", "key": "", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 2:25 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["reception", "orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=WwVGzJpkaYY"}], "sheets": [], "fade": "", "fadeAt": "", "created": 33, "updated": 33, "sample": true, "id": "v-porcabeza"}, {"title": "Czardas", "artist": "Vittorio Monti", "key": "Dm", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 5:03 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra", "party"], "links": [{"url": "https://www.youtube.com/watch?v=JwdpIJCTbyc"}], "sheets": [], "fade": "", "fadeAt": "", "created": 34, "updated": 34, "sample": true, "id": "v-czardas"}, {"title": "Dança Húngara nº 5", "artist": "Johannes Brahms", "key": "Gm", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 2:51 (canal José Trinidad Violin no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=1Si779aGMus"}], "sheets": [], "fade": "", "fadeAt": "", "created": 35, "updated": 35, "sample": true, "id": "v-brahms"}, {"title": "Primavera (As Quatro Estações), 1º mov.", "artist": "Antonio Vivaldi", "key": "E", "bpm": "", "notes": "Playback sugerido: acompanhamento de piano, 3:52 (canal Piano Accompaniment no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=HDXjfh8YdF4"}], "sheets": [], "fade": "", "fadeAt": "", "created": 36, "updated": 36, "sample": true, "id": "v-primavera"}, {"title": "Eine kleine Nachtmusik, 1º mov.", "artist": "W. A. Mozart", "key": "G", "bpm": "", "notes": "Playback sugerido: backing track, 6:02 (canal Ben Welch no YouTube). Ouça antes de usar e troque se preferir outra versão.", "cats": ["orchestra"], "links": [{"url": "https://www.youtube.com/watch?v=2m0fMEPKwvw"}], "sheets": [], "fade": "", "fadeAt": "", "created": 37, "updated": 37, "sample": true, "id": "v-nachtmusik"}], "cats": [{"id": "wedding", "name": "Casamento", "color": "#c2185b", "order": 0}, {"id": "party", "name": "Festa", "color": "#e65100", "order": 1}, {"id": "funeral", "name": "Funeral", "color": "#546e7a", "order": 2}, {"id": "reception", "name": "Recepção", "color": "#00897b", "order": 3}, {"id": "orchestra", "name": "Orquestra", "color": "#5e35b1", "order": 4}], "events": []};
@@ -279,10 +285,11 @@ function render(){
   document.getElementById('stat').textContent=loading?'Abrindo seu catálogo…':`${S.songs.length} ${S.songs.length===1?'música':'músicas'} · ${S.cats.length} categorias · ${S.events.length} ${S.events.length===1?'playlist':'playlists'}`;
   document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.ui.view));
   document.getElementById('songTools').hidden=S.ui.view!=='songs';
+  {const sv=S.search||!!S.ui.q;document.getElementById('q').hidden=!sv;const sb2=document.getElementById('srchb');sb2.classList.toggle('on',sv&&S.ui.view==='songs');sb2.setAttribute('aria-pressed',String(sv&&S.ui.view==='songs'));sb2.setAttribute('aria-label',sv?'Fechar a busca':'Buscar músicas')}
   document.getElementById('selbtn').hidden=S.selMode;
   const sb=document.getElementById('selbar');sb.hidden=!S.selMode;
   if(S.selMode){const n=S.sel.size,evs=S.events.slice().sort((a,b)=>String(a.date||'9999').localeCompare(b.date||'9999'));if(!evOf(S.selEv))S.selEv=evs[0]?.id||'';
-    sb.innerHTML=`<b>${n?n+' música'+(n===1?' selecionada':'s selecionadas'):'Toque nas músicas para escolher'}</b>${evs.length?`<select class="in" id="selev" aria-label="Playlist">${evs.map(e=>`<option value="${esc(e.id)}" ${e.id===S.selEv?'selected':''}>${esc(e.name)}</option>`).join('')}</select><button class="btn pri" data-act="selAdd" ${n?'':'disabled'}>Adicionar à playlist</button>`:''}<button class="btn${evs.length?'':' pri'}" data-act="selNew" ${n?'':'disabled'}>Nova playlist com estas</button><button class="btn" data-act="selAll">Marcar todas visíveis</button><button class="btn dg" data-act="selDel" ${n?'':'disabled'}>Excluir</button><button class="btn" data-act="selMode">Cancelar</button>`}
+    sb.innerHTML=`<b>${n?n+' música'+(n===1?' selecionada':'s selecionadas'):'Toque nas músicas para escolher'}</b>${evs.length?`<select class="in" id="selev" aria-label="Playlist">${evs.map(e=>`<option value="${esc(e.id)}" ${e.id===S.selEv?'selected':''}>${esc(e.name)}</option>`).join('')}</select><button class="btn pri" data-act="selAdd" ${n?'':'disabled'}>Adicionar à playlist</button>`:''}<button class="btn${evs.length?'':' pri'}" data-act="selNew" ${n?'':'disabled'}>Nova playlist</button><button class="btn dg" data-act="selDel" ${n?'':'disabled'}>Excluir</button><button class="x" data-act="selMode" aria-label="Sair da seleção" title="Sair da seleção">✕</button>`}
   const all=S.songs.length;
   document.getElementById('cats').innerHTML=`<button class="cat" data-act="cat" data-id="all" aria-pressed="${S.ui.cat==='all'}">Todas <small>${all}</small></button>`+cats().map(c=>`<button class="cat" data-act="cat" data-id="${esc(c.id)}" aria-pressed="${S.ui.cat===c.id}" style="--c:${hex(c.color)}"><i></i>${esc(c.name)} <small>${S.songs.filter(s=>(s.cats||[]).includes(c.id)).length}</small></button>`).join('')+`<button class="cat ghost" data-act="cats">Editar categorias</button>`;
   let note=driveNote();
@@ -292,7 +299,7 @@ function render(){
 function songsView(){
   if(!S.songs.length)return `<div class="empty"><h2>Seu catálogo está vazio</h2><p>Adicione sua primeira música com o link do YouTube ou Spotify e a partitura.</p><button class="btn pri" data-act="newSong">+ Adicionar música</button></div>`;
   const l=filtered();if(!l.length)return `<div class="empty"><h2>Nenhuma música aqui</h2><p>${S.ui.q?'Nada encontrado para sua busca.':'Ainda não há músicas nesta categoria.'}</p><button class="btn pri" data-act="newSong">+ Adicionar música</button></div>`;
-  return S.selMode?`<ul id="list" class="set">${l.map(s=>row(s,'',`<input type="checkbox" class="pick" data-act="pick" data-id="${esc(s.id)}" ${S.sel.has(s.id)?'checked':''} aria-label="Selecionar ${esc(s.title)}">`,S.sel.has(s.id)?' on':'')).join('')}</ul>`:`<ul id="list">${l.map(s=>row(s)).join('')}</ul>`}
+  return S.selMode?`<label class="selall"><input type="checkbox" data-act="selAll" ${l.every(s=>S.sel.has(s.id))?'checked':''}>Selecionar todas${S.ui.q||S.ui.cat!=='all'?' as mostradas':''} <span>(${l.length})</span></label><ul id="list" class="set">${l.map(s=>row(s,'',`<input type="checkbox" class="pick" data-act="pick" data-id="${esc(s.id)}" ${S.sel.has(s.id)?'checked':''} aria-label="Selecionar ${esc(s.title)}">`,S.sel.has(s.id)?' on':'')).join('')}</ul>`:`<ul id="list">${l.map(s=>row(s)).join('')}</ul>`}
 function eventsView(){
   const e=S.ui.ev&&evOf(S.ui.ev);if(e)return evDetail(e);
   if(!S.events.length)return `<div class="empty"><h2>Nenhuma playlist ainda</h2><p>Crie uma para cada evento — um casamento, uma missa de sétimo dia, um concerto — e coloque as músicas na ordem em que serão tocadas.</p><button class="btn pri" data-act="newEvent">Nova playlist</button></div>`;
@@ -457,12 +464,13 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act,id=b.dataset.id;
   switch(a){
+    case 'search':{const open=S.search||!!S.ui.q;if(open&&S.ui.view==='songs'){S.search=false;S.ui.q='';document.getElementById('q').value=''}else{S.search=true;S.ui.view='songs';S.ui.ev=null}render();if(S.search)document.getElementById('q').focus();break}
     case 'view':S.ui.view=b.dataset.v;S.ui.ev=null;render();break;
     case 'cat':S.ui.cat=id;render();break;
     case 'open':if(S.selMode&&S.ui.view==='songs'){S.sel.has(id)?S.sel.delete(id):S.sel.add(id);render();break}openM({type:'song',id});break;
     case 'pick':S.sel.has(id)?S.sel.delete(id):S.sel.add(id);render();break;
     case 'selMode':S.selMode=!S.selMode;S.sel.clear();render();break;
-    case 'selAll':filtered().forEach(s=>S.sel.add(s.id));render();break;
+    case 'selAll':{const l=filtered(),all=l.every(s=>S.sel.has(s.id));l.forEach(s=>all?S.sel.delete(s.id):S.sel.add(s.id));render();break}
     case 'selAdd':{const ev=evOf(S.selEv);if(!ev)return;const have=new Set(ev.songIds||[]),add=[...S.sel].filter(x=>!have.has(x));
       if(!add.length){toast('Essas músicas já estão em '+ev.name);break}
       saveEv({...ev,songIds:[...(ev.songIds||[]),...add]}).then(ok=>{if(!ok)return;toast(add.length+(add.length===1?' música adicionada a ':' músicas adicionadas a ')+ev.name);S.selMode=false;S.sel.clear();S.ui.view='events';S.ui.ev=ev.id;render();scrollTo(0,0)});break}
@@ -786,7 +794,7 @@ const MOON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 
 const mq=matchMedia('(prefers-color-scheme: dark)');
 function curTheme(){const t=document.documentElement.getAttribute('data-theme');return t==='light'||t==='dark'?t:(mq.matches?'dark':'light')}
 function drawTheme(){const b=document.getElementById('themeb'),d=curTheme()==='dark';b.innerHTML=d?SUN:MOON;b.setAttribute('aria-label',d?'Mudar para modo claro':'Mudar para modo escuro');b.title=b.getAttribute('aria-label');
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content',d?'#121016':'#2b1b3d')}
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content',d?'#17100d':'#3b1d14')}
 mq.addEventListener?.('change',drawTheme);drawTheme();
 
 /* ---------- screen awake ---------- */
@@ -812,6 +820,7 @@ async function boot(){let saved=null;try{saved=JSON.parse(ls.get('repertorio_dad
   else{S.songs=SEED.songs;S.cats=SEED.cats;S.events=SEED.events;S.deleted={};persist()}
   if(!ls.get('repertorio_firstuse'))ls.set('repertorio_firstuse',String(Date.now()));
   {const t=S.songs.find(x=>x.id==='v-trem');if(t&&(t.links||[]).some(l=>String(l.url).includes('LzA0MWdpLq0'))&&(t.updated||0)<=21)put('songs','v-trem',{...strip(t),links:[{url:'https://www.youtube.com/watch?v=_rCBb1N4UR0'}],notes:'Playback sugerido: karaokê instrumental (YouTube). Ouça antes de usar e troque se preferir outra versão.'})}
+  {const M={'#c2185b':'#b03a5b','#e65100':'#d9822b','#546e7a':'#5d6b70','#00897b':'#4f7f6a','#5e35b1':'#6b4a8a'};S.cats.forEach(c=>{const n=M[String(c.color).toLowerCase()];if(n)put('cats',c.id,{...strip(c),color:n})})}
   render();idb=await idbOpen();
   try{const[k,v]=await Promise.all([idbDo('readonly',s=>s.getAllKeys()),idbDo('readonly',s=>s.getAll())]);(k||[]).forEach((id,i)=>{hasAudio.add(id);audioNames.set(id,v?.[i]?.name||'Áudio')});render()}catch(e){}
   loadGIS();addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tokenOk())scheduleSync()})}
